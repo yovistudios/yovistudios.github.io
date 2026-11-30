@@ -59,7 +59,8 @@
     const set = () => { d.setAttribute("scale", o.s.toFixed(1)); el.style.filter = o.s > .5 ? `url(#${id})` : ""; };
     return { o, set, to: (s, dur = 1.2, ease = "power3.out") => G.to(o, { s, duration: dur, ease, onUpdate: set }), wave: (peak = 60, dur = 1.4) => G.timeline().to(o, { s: peak, duration: dur * .35, ease: "power2.in", onUpdate: set }).to(o, { s: 0, duration: dur * .65, ease: "power3.out", onUpdate: set }) };
   };
-  const goTo = h => { const el = $(h); if (!el) return; lenis ? lenis.scrollTo(el, { offset: 0, duration: 1.6 }) : el.scrollIntoView({ behavior: "smooth" }); };
+  let navLock = 0;
+  const goTo = h => { const el = $(h); if (!el) return; navLock = performance.now() + 2200; document.querySelector(".island")?.classList.remove("away"); lenis ? lenis.scrollTo(el, { offset: 0, duration: 1.6 }) : el.scrollIntoView({ behavior: "smooth" }); };
   $$('a[href^="#"]').forEach(a => a.addEventListener("click", ev => { const h = a.getAttribute("href"); if (h.length > 1 && $(h)) { ev.preventDefault(); goTo(h); closeSheet(); } }));
 
   /* ---------- loader → hero ---------- */
@@ -96,7 +97,7 @@
   links.forEach(l => { const s = $(l.getAttribute("href")); if (s) so.observe(s); });
   let lastY = 0;
   const topbar = $(".top");
-  addEventListener("scroll", () => { const y = scrollY; topbar && topbar.classList.toggle("hide", y > 120); document.body.classList.toggle("scrolled", y > 60); if (sheet.classList.contains("open") || y < 160) { island.classList.remove("away"); lastY = y; } else if (y - lastY > 12) { island.classList.add("away"); lastY = y; } else if (lastY - y > 12) { island.classList.remove("away"); lastY = y; } }, { passive: true });
+  addEventListener("scroll", () => { const y = scrollY; topbar && topbar.classList.toggle("hide", y > 120); document.body.classList.toggle("scrolled", y > 60); if (sheet.classList.contains("open") || y < 160 || performance.now() < navLock) { island.classList.remove("away"); lastY = y; } else if (y - lastY > 60) { island.classList.add("away"); lastY = y; } else if (lastY - y > 8) { island.classList.remove("away"); lastY = y; } }, { passive: true });
 
   /* ---------- reveals ---------- */
   if (OK) {

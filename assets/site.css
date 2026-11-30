@@ -1197,3 +1197,7 @@ html.hold,html.hold body{overflow:visible;touch-action:auto}
 .contact.lq{--cap:#F6F3EE}
 footer.ft.lq{--cap:#0E2C86}
 @media (max-width:760px){.lq::before{height:calc(var(--lq) * 10vh)}}
+/* nav: gentle fade instead of a sudden slide-away */
+.island{transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1),filter .7s}
+.island.away,html[dir=rtl] .island.away,html[dir=ltr] .island.away{opacity:0;filter:blur(6px);pointer-events:none;transform:translateX(-50%) translateY(-14px)}
+@media (max-width:860px){.island.away,html[dir=rtl] .island.away,html[dir=ltr] .island.away{transform:translateY(-14px)}}
