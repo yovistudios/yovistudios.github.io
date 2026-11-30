@@ -1585,3 +1585,26 @@ html[lang=ar] .sc-copy h3{font-family:var(--far);letter-spacing:0;line-height:1.
 .sc-copy li{font-size:12px;padding:6px 11px}
 }
 html[dir=rtl] .sc-n{text-align:right;justify-self:end}
+/* ===== renders: scroll carousel, centre grows to full shape ===== */
+.cf2{padding:0!important;background:#05070d}
+.cf-pin{height:100svh;display:flex;flex-direction:column;padding:clamp(78px,9vh,110px) 0 clamp(22px,3vh,36px);box-sizing:border-box;overflow:hidden;position:relative}
+.cf-pin .work-top{margin-bottom:clamp(8px,2vh,22px)!important;flex:0 0 auto}
+.cf-stage{position:relative;flex:1 1 auto;min-height:0}
+.cf-it{position:absolute;left:50%;top:50%;display:block;border-radius:18px;overflow:hidden;will-change:transform,opacity;transform-origin:50% 50%;box-shadow:0 40px 70px -40px rgba(0,0,0,.95);background:#111;cursor:zoom-in}
+.cf-it img{width:100%;height:100%;display:block}
+.cf-it:not(.on)::after{content:"";position:absolute;inset:0;background:rgba(5,7,13,.35)}
+.cf-foot{flex:0 0 auto;display:grid;gap:14px;padding-top:clamp(10px,2vh,22px)}
+.cf-cap{display:flex;align-items:baseline;gap:14px;color:#fff;min-height:34px}
+.cf-n{font:12px var(--mono);color:rgba(255,255,255,.45)}
+.cf-n b{color:var(--mint);font-weight:400}
+.cf-t{font-size:clamp(20px,2vw,30px);letter-spacing:-.01em}
+.cf-m{font-size:13px;color:rgba(255,255,255,.5)}
+.cf-bar{height:2px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
+.cf-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--mint));transform-origin:left;transform:scaleX(0)}
+html[dir=rtl] .cf-bar i{transform-origin:right}
+@media (max-width:760px){.cf-pin{height:100lvh;padding-top:84px}.cf-t{font-size:20px}.cf-it{border-radius:12px}}
+.cf-foot{width:100%;box-sizing:border-box}
+.cf-cap{justify-content:flex-start}
+@media (max-width:760px){.cf-pin{justify-content:center}.cf-stage{flex:0 0 auto;height:54svh}}
+@media (min-width:761px){.cf-foot{max-width:1680px}}
+@media (max-width:760px){.cf-stage{height:42svh}.cf-pin .work-top{margin-bottom:28px!important}.cf-foot{padding-top:26px}}
