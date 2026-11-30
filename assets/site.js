@@ -181,15 +181,20 @@
         chs.forEach((c, i) => { const v = $("video", c); if (v) (i === k ? v.play().catch(() => {}) : v.pause()); }); } } });
     /* services: one film dissolves into the next — soft focus, gentle depth, never a hard cut */
     chs.forEach((c, i) => {
-      const copy = $(".ch-copy", c), med = $(".ch-media", c), at = i * 1.4, ur = $(".ur", c);
+      const copy = $(".ch-copy", c), med = $(".ch-media", c), at = .8 + i * 1.4, ur = $(".ur", c);
       if (i > 0) {
         ctl.fromTo(c, { opacity: 0 }, { opacity: 1, duration: .9, ease: "sine.inOut" }, at - .45);
         ctl.fromTo(med, { scale: 1.1, filter: "blur(16px) saturate(.8)" }, { scale: 1, filter: "blur(0px) saturate(1)", duration: .9, ease: "sine.inOut" }, at - .45);
         ctl.to($(".ch-media", chs[i - 1]), { scale: .96, filter: "blur(10px)", duration: .9, ease: "sine.inOut" }, at - .45);
-      } else ctl.fromTo(med, { scale: 1.08 }, { scale: 1, duration: 1.2, ease: "none" }, 0);
+      } else {
+        /* the services title stands alone first, then gives way to the first service */
+        ctl.fromTo(".ch-head", { opacity: 0, y: 30, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: .3, ease: "power2.out" }, 0);
+        ctl.to(".ch-head", { opacity: 0, y: -24, filter: "blur(8px)", duration: .3, ease: "power2.in" }, at - .5);
+        G.set(c, { opacity: 1 });
+        ctl.fromTo(med, { scale: 1.12, filter: "blur(18px) brightness(.55)" }, { scale: 1, filter: "blur(0px) brightness(1)", duration: .8, ease: "sine.inOut" }, at - .45);
+      }
       ctl.fromTo(copy, { y: 50, opacity: 0, filter: "blur(10px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: .45, ease: "power2.out" }, at + (i ? .15 : .1));
       if (ur) ctl.fromTo(ur, { "--p": "0%" }, { "--p": "100%", duration: .8, ease: "power1.inOut", onUpdate() { ur.classList.toggle("done", this.progress() > .995 || this.progress() < .005); } }, at + .05);
-      if (i === 0) ctl.to(".ch-head", { opacity: 0, y: -20, filter: "blur(6px)", duration: .3 }, .9);
       if (i < chs.length - 1) ctl.to(copy, { y: -40, opacity: 0, filter: "blur(8px)", duration: .4, ease: "power2.in" }, at + .85);
     });
 
@@ -198,7 +203,7 @@
     /* dwell points for every film moment */
     requestAnimationFrame(() => {
       const cs = ctl.scrollTrigger, dur = ctl.duration();
-      if (cs) chs.forEach((c, i) => { const t = i ? i * 1.4 + .62 : .45; dwellAt({ start: () => cs.start + (cs.end - cs.start) * Math.min(.98, t / dur) }); });
+      if (cs) chs.forEach((c, i) => { const t = .8 + i * 1.4 + .45; dwellAt({ start: () => cs.start + (cs.end - cs.start) * Math.min(.98, t / dur) }); });
       dwellAt({ trigger: ".film", start: "60% top" });
     });
     dtl
@@ -430,15 +435,20 @@
         G.fromTo([t, m], { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: "power2.out", stagger: .06, delay: .25, overwrite: true }); }
       else { prev.style.opacity = 0; cur.style.opacity = 1; }
       t.textContent = cur.dataset.t; m.textContent = cur.dataset.m; nb.textContent = String(k + 1).padStart(2, "0");
+      amb(k); seg();
       const b = th[k]; if (strip && b) strip.scrollTo({ left: b.offsetLeft - strip.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" });
       t0 = performance.now();
     };
+    const ambs = $$(".g-amb img"); let ai = 0;
+    const amb = n => { if (!ambs.length) return; const src = $(".g-img", sl[n]).currentSrc || $(".g-img", sl[n]).src; ai ^= 1; ambs[ai].src = src; ambs[ai].classList.add("on"); ambs[ai ^ 1].classList.remove("on"); };
+    const segs = $$(".g-seg i"); const seg = () => segs.forEach((g, i) => { g.classList.toggle("done", i < k); g.classList.toggle("on", i === k); if (i !== k) g.style.setProperty("--t", i < k ? 1 : 0); });
+    amb(0); seg();
     sl.forEach((s, i) => s.style.opacity = i ? 0 : 1);
     t.textContent = sl[0].dataset.t; m.textContent = sl[0].dataset.m;
     const tick = now => { raf = requestAnimationFrame(tick);
       if (!inView || document.hidden) { t0 = now - (th[k].style.getPropertyValue("--t") || 0) * DUR; return; }
       if (now < hold) { t0 = now; th[k].style.setProperty("--t", 0); return; }
-      const p = Math.min(1, (now - t0) / DUR); th[k].style.setProperty("--t", p.toFixed(3)); if (p >= 1) set(k + 1); };
+      const p = Math.min(1, (now - t0) / DUR); th[k].style.setProperty("--t", p.toFixed(3)); segs[k] && segs[k].style.setProperty("--t", p.toFixed(3)); if (p >= 1) set(k + 1); };
     new IntersectionObserver(es => es.forEach(en => { inView = en.isIntersecting; if (inView && !raf) { t0 = performance.now(); raf = requestAnimationFrame(tick); } }), { threshold: .3 }).observe(st);
     const pause = (ms = 6000) => { hold = performance.now() + ms; };
     th.forEach((b, i) => b.addEventListener("click", () => { pause(4000); set(i, true); }));
