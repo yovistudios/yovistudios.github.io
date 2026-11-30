@@ -246,7 +246,7 @@
   /* logo wall: liquid stagger reveal */
   $$(".btn").forEach(b => b.addEventListener("pointerenter", ev => { const r = b.getBoundingClientRect(); b.style.setProperty("--bx", (ev.clientX - r.left) + "px"); b.style.setProperty("--by", (ev.clientY - r.top) + "px"); }));
   /* liquid section joins: the previous section's colour drips over the top edge and settles flat as you scroll in */
-  if (OK) $$(".story,.chapters,.xp,.gal-sec,.clients,.contact,footer.ft").forEach(sec => {
+  if (OK) $$(".story,.chapters,.xp,.zoom-sec,.clients,.contact,footer.ft").forEach(sec => {
     sec.classList.add("lq");
     G.fromTo(sec, { "--lq": 1 }, { "--lq": 0, ease: "none", scrollTrigger: { trigger: sec, start: "top 100%", end: "top 30%", scrub: .6 } });
   });
@@ -419,45 +419,38 @@
   /* WhatsApp button steps aside while the form is on screen */
   (() => { const w = $(".wa"), f = $(".contact form") || $(".contact"); if (!w || !f) return;
     new IntersectionObserver(es => es.forEach(en => w.classList.toggle("tuck", en.isIntersecting)), { threshold: .05 }).observe(f); })();
-  /* renders: one stage, one render at a time — dissolves like the services films, thumbnails below keep time */
+  /* renders: each one rises small and grows to full width through a liquid ripple that settles as it lands */
   (() => {
-    const st = $(".g-stage"), sl = $$(".g-slide"), th = $$(".g-th"), N = sl.length; if (!st || !N) return;
-    const t = $(".g-t"), m = $(".g-m"), nb = $(".g-n b"), strip = $(".g-strip"), DUR = 5200;
-    let k = 0, timer = 0, t0 = 0, inView = false, hold = 0, raf = 0;
-    const set = (n, fromUser) => {
-      n = (n + N) % N; if (n === k && !fromUser) return;
-      const prev = sl[k]; k = n; const cur = sl[k];
-      prev.classList.remove("on"); cur.classList.add("on");
-      th.forEach((b, i) => { b.classList.toggle("on", i === k); b.style.setProperty("--t", 0); });
-      if (OK) { G.fromTo(cur, { opacity: 0 }, { opacity: 1, duration: 1.1, ease: "sine.inOut", overwrite: true });
-        G.fromTo($(".g-img", cur), { scale: 1.06, filter: "blur(12px)" }, { scale: 1, filter: "blur(0px)", duration: 1.3, ease: "sine.out", overwrite: true });
-        G.to(prev, { opacity: 0, duration: 1.1, ease: "sine.inOut", overwrite: true });
-        G.fromTo([t, m], { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: "power2.out", stagger: .06, delay: .25, overwrite: true }); }
-      else { prev.style.opacity = 0; cur.style.opacity = 1; }
-      t.textContent = cur.dataset.t; m.textContent = cur.dataset.m; nb.textContent = String(k + 1).padStart(2, "0");
-      amb(k); seg();
-      const b = th[k]; if (strip && b) strip.scrollTo({ left: b.offsetLeft - strip.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" });
-      t0 = performance.now();
-    };
-    const ambs = $$(".g-amb img"); let ai = 0;
-    const amb = n => { if (!ambs.length) return; const src = $(".g-img", sl[n]).currentSrc || $(".g-img", sl[n]).src; ai ^= 1; ambs[ai].src = src; ambs[ai].classList.add("on"); ambs[ai ^ 1].classList.remove("on"); };
-    const segs = $$(".g-seg i"); const seg = () => segs.forEach((g, i) => { g.classList.toggle("done", i < k); g.classList.toggle("on", i === k); if (i !== k) g.style.setProperty("--t", i < k ? 1 : 0); });
-    amb(0); seg();
-    sl.forEach((s, i) => s.style.opacity = i ? 0 : 1);
-    t.textContent = sl[0].dataset.t; m.textContent = sl[0].dataset.m;
-    const tick = now => { raf = requestAnimationFrame(tick);
-      if (!inView || document.hidden) { t0 = now - (th[k].style.getPropertyValue("--t") || 0) * DUR; return; }
-      if (now < hold) { t0 = now; th[k].style.setProperty("--t", 0); return; }
-      const p = Math.min(1, (now - t0) / DUR); th[k].style.setProperty("--t", p.toFixed(3)); segs[k] && segs[k].style.setProperty("--t", p.toFixed(3)); if (p >= 1) set(k + 1); };
-    new IntersectionObserver(es => es.forEach(en => { inView = en.isIntersecting; if (inView && !raf) { t0 = performance.now(); raf = requestAnimationFrame(tick); } }), { threshold: .3 }).observe(st);
-    const pause = (ms = 6000) => { hold = performance.now() + ms; };
-    th.forEach((b, i) => b.addEventListener("click", () => { pause(4000); set(i, true); }));
-    let sx = 0, sy = 0;
-    st.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-    st.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { pause(); set(k + (((dx < 0) !== RTL) ? 1 : -1), true); } }, { passive: true });
-    st.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") pause(1e9); });
-    st.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") pause(800); });
+    const items = $$(".zr"); if (!items.length) return;
+    const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("width", 0); svg.setAttribute("height", 0); svg.style.position = "absolute";
+    document.body.appendChild(svg);
+    const mob = innerWidth < 761, from = mob ? 62 : 38, cheap = mob && navigator.hardwareConcurrency && navigator.hardwareConcurrency < 6;
+    items.forEach((it, n) => {
+      const fr = $(".zr-frame", it), cap = $(".zr-cap", it);
+      let disp = null, turb = null;
+      if (OK && !cheap) {
+        const f = document.createElementNS(NS, "filter"); f.id = "zliq" + n; f.setAttribute("x", "-10%"); f.setAttribute("y", "-10%"); f.setAttribute("width", "120%"); f.setAttribute("height", "120%");
+        turb = document.createElementNS(NS, "feTurbulence"); turb.setAttribute("type", "fractalNoise"); turb.setAttribute("baseFrequency", "0.012 0.02"); turb.setAttribute("numOctaves", "2"); turb.setAttribute("seed", n + 3); turb.setAttribute("result", "n");
+        disp = document.createElementNS(NS, "feDisplacementMap"); disp.setAttribute("in", "SourceGraphic"); disp.setAttribute("in2", "n"); disp.setAttribute("scale", "0"); disp.setAttribute("xChannelSelector", "R"); disp.setAttribute("yChannelSelector", "G");
+        f.append(turb, disp); svg.appendChild(f);
+      }
+      const S = { p: 0 }; let on = false, t0 = performance.now();
+      const draw = () => {
+        const p = S.p, e = 1 - Math.pow(1 - p, 3);
+        fr.style.width = (from + (100 - from) * e) + "vw";
+        fr.style.borderRadius = (28 * (1 - e)) + "px";
+        if (disp) { const d = (1 - p) * (mob ? 34 : 46); disp.setAttribute("scale", d.toFixed(1)); fr.style.filter = d > .5 ? `url(#zliq${n})` : "none"; }
+        cap.style.opacity = G.utils.clamp(0, 1, (p - .65) / .3); cap.style.transform = `translateY(${(1 - G.utils.clamp(0, 1, (p - .65) / .3)) * 24}px)`;
+      };
+      const wave = () => { if (!on || !turb) return; const t = (performance.now() - t0) / 1000; turb.setAttribute("baseFrequency", `${(0.012 + Math.sin(t * .9) * .004).toFixed(4)} ${(0.02 + Math.cos(t * .7) * .006).toFixed(4)}`); requestAnimationFrame(wave); };
+      draw();
+      if (OK) G.to(S, { p: 1, ease: "none", onUpdate: draw, scrollTrigger: { trigger: it, start: "top 75%", end: "top -22%", scrub: .5,
+        onToggle: s => { on = s.isActive; if (on) requestAnimationFrame(wave); } } });
+      else { S.p = 1; draw(); }
+      fr.addEventListener("click", () => { const a = $$(".z-lb a").find(x => x.getAttribute("href").includes($("img", fr).getAttribute("src").split("/").pop().replace("-s.jpg", ""))); a && a.click(); });
+    });
+    const zo = $(".z-open"); if (zo) zo.addEventListener("click", () => { const a = $(".z-lb a"); a && a.click(); });
   })();
   if (rd && rd.showModal) { const v = $("video", rd); $$("[data-reel]").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); v.src = a.getAttribute("href"); rd.showModal(); lenis && lenis.stop(); v.play().catch(() => {}); })); wire(rd, () => { v.pause(); rd.open && rd.close(); }); }
 
