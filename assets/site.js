@@ -179,14 +179,18 @@
     const ctl = G.timeline({ scrollTrigger: { trigger: ".chapters", start: "top top", end: "bottom bottom", scrub: 1,
       onUpdate: s => { const k = Math.min(2, Math.floor(s.progress * 3 * .999)); dots.forEach((d, i) => d.classList.toggle("on", i === k));
         chs.forEach((c, i) => { const v = $("video", c); if (v) (i === k ? v.play().catch(() => {}) : v.pause()); }); } } });
+    /* services: one film dissolves into the next — soft focus, gentle depth, never a hard cut */
     chs.forEach((c, i) => {
-      const copy = $(".ch-copy", c), med = $(".ch-media", c);
-      if (i > 0) ctl.fromTo(c, { clipPath: `circle(0% at ${cx} 55%)` }, { clipPath: `circle(150% at ${cx} 55%)`, duration: 1, ease: "power2.inOut" }, i * 1.4 - .4);
-      ctl.fromTo(med, { scale: 1.2 }, { scale: 1, duration: 1.4, ease: "none" }, Math.max(0, i * 1.4 - .4));
-      ctl.fromTo(copy, { y: 80, opacity: 0, filter: "blur(10px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: .5, ease: "power2.out" }, i * 1.4 + (i ? .3 : 0));
-      if (i === 0) ctl.fromTo(".ch[data-i='0'] .ur", { "--p": "0%" }, { "--p": "100%", duration: .9, ease: "power1.inOut", onUpdate() { $(".ch[data-i='0'] .ur").classList.toggle("done", this.progress() > .995 || this.progress() < .005); } }, .05);
+      const copy = $(".ch-copy", c), med = $(".ch-media", c), at = i * 1.4, ur = $(".ur", c);
+      if (i > 0) {
+        ctl.fromTo(c, { opacity: 0 }, { opacity: 1, duration: .9, ease: "sine.inOut" }, at - .45);
+        ctl.fromTo(med, { scale: 1.1, filter: "blur(16px) saturate(.8)" }, { scale: 1, filter: "blur(0px) saturate(1)", duration: .9, ease: "sine.inOut" }, at - .45);
+        ctl.to($(".ch-media", chs[i - 1]), { scale: .96, filter: "blur(10px)", duration: .9, ease: "sine.inOut" }, at - .45);
+      } else ctl.fromTo(med, { scale: 1.08 }, { scale: 1, duration: 1.2, ease: "none" }, 0);
+      ctl.fromTo(copy, { y: 50, opacity: 0, filter: "blur(10px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: .45, ease: "power2.out" }, at + (i ? .15 : .1));
+      if (ur) ctl.fromTo(ur, { "--p": "0%" }, { "--p": "100%", duration: .8, ease: "power1.inOut", onUpdate() { ur.classList.toggle("done", this.progress() > .995 || this.progress() < .005); } }, at + .05);
       if (i === 0) ctl.to(".ch-head", { opacity: 0, y: -20, filter: "blur(6px)", duration: .3 }, .9);
-      if (i < chs.length - 1) ctl.to(copy, { y: -60, opacity: 0, filter: "blur(8px)", duration: .35, ease: "power2.in" }, i * 1.4 + 1);
+      if (i < chs.length - 1) ctl.to(copy, { y: -40, opacity: 0, filter: "blur(8px)", duration: .4, ease: "power2.in" }, at + .85);
     });
 
     /* platform: device untilts, callouts float in */
@@ -201,27 +205,6 @@
        .fromTo(".xp-head", { y: 0 }, { y: -16, duration: .6 }, .5)
 
        .fromTo(".feats li", { opacity: 0, y: 16, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: .3, stagger: .08 }, .6);
-
-    /* work: pinned horizontal track */
-    const track = $(".track"), bar = $(".work-bar i"), cnt = $(".work .cnt"), n = $$(".shot").length;
-    const dist = () => Math.max(0, track.scrollWidth - innerWidth);
-    const MOB = true; /* gallery is now a rotating carousel at every size */
-    const trackTw = MOB ? null : G.to(track, { x: () => (RTL ? 1 : -1) * dist(), ease: "none", scrollTrigger: { trigger: ".work", start: "top top", end: () => "+=" + dist(), pin: ".work-pin", scrub: 1, invalidateOnRefresh: true,
-      onUpdate: s => { bar.style.transform = `scaleX(${s.progress})`; tilt(); } } });
-    function tilt() { if (MOB) return; const W = innerWidth; $$(".shot").forEach(el => { const r = el.getBoundingClientRect(), d = G.utils.clamp(-1.4, 1.4, ((r.left + r.width / 2) - W / 2) / (W / 2));
-      G.set(el, { rotationY: -d * 16, z: -Math.abs(d) * 90, transformPerspective: 1400, transformOrigin: "50% 50%" }); }); }
-    tilt();
-
-
-    /* unbuilt → real: each render wipes from drawing to photoreal as it crosses the frame */
-    /* gallery: each render opens from a soft rounded window and settles (no blueprint) */
-    if (!MOB) $$(".shot .rv").forEach(u => {
-      const img = $("img", u), st = MOB ? { trigger: u, start: "top 92%", end: "top 45%", scrub: true }
-        : { trigger: u, containerAnimation: trackTw, start: RTL ? "right 100%" : "left 100%", end: RTL ? "right 55%" : "left 55%", scrub: true };
-      G.fromTo(u, { clipPath: "inset(14% 10% 14% 10% round 40px)" }, { clipPath: "inset(0% 0% 0% 0% round 22px)", ease: "none", scrollTrigger: st });
-      G.fromTo(img, { scale: 1.28 }, { scale: 1, ease: "none", scrollTrigger: { ...st } });
-    });
-    $$(".shot img").forEach(i => i.complete || i.addEventListener("load", () => ST.refresh(), { once: true }));
 
     /* film: inset frame grows to full screen */
     G.fromTo(".film-clip", { clipPath: "inset(22% 26% 22% 26% round 28px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none", scrollTrigger: { trigger: ".film", start: "top top", end: "60% top", scrub: true } });
@@ -258,7 +241,7 @@
   /* logo wall: liquid stagger reveal */
   $$(".btn").forEach(b => b.addEventListener("pointerenter", ev => { const r = b.getBoundingClientRect(); b.style.setProperty("--bx", (ev.clientX - r.left) + "px"); b.style.setProperty("--by", (ev.clientY - r.top) + "px"); }));
   /* liquid section joins: the previous section's colour drips over the top edge and settles flat as you scroll in */
-  if (OK) $$(".story,.clients,.chapters,.work,.contact,footer.ft").forEach(sec => {
+  if (OK) $$(".story,.chapters,.xp,.gal-sec,.clients,.contact,footer.ft").forEach(sec => {
     sec.classList.add("lq");
     G.fromTo(sec, { "--lq": 1 }, { "--lq": 0, ease: "none", scrollTrigger: { trigger: sec, start: "top 100%", end: "top 30%", scrub: .6 } });
   });
@@ -431,46 +414,40 @@
   /* WhatsApp button steps aside while the form is on screen */
   (() => { const w = $(".wa"), f = $(".contact form") || $(".contact"); if (!w || !f) return;
     new IntersectionObserver(es => es.forEach(en => w.classList.toggle("tuck", en.isIntersecting)), { threshold: .05 }).observe(f); })();
-  /* render gallery: auto-rotating 3D carousel — each render pauses front and centre, flat to the viewer */
+  /* renders: one stage, one render at a time — dissolves like the services films, thumbnails below keep time */
   (() => {
-    const tr = $(".track"), sh = $$(".shot"), nb = $(".g-n b"), gb = $(".g-bar i"), N = sh.length;
-    if (!tr || !N) return;
-    document.documentElement.classList.add("cf");
-    const S = { p: 0 }, dir = RTL ? -1 : 1, desk = innerWidth > 760, gap = desk ? 34 : 46, depth = desk ? 260 : 220;
-    const ring = i => { let d = (i - S.p) % N; if (d > N / 2) d -= N; if (d < -N / 2) d += N; return d; };
-    const draw = () => {
-      sh.forEach((s, i) => {
-        const d = ring(i), a = Math.abs(d);
-        if (a > 3.2) { if (s.style.visibility !== "hidden") s.style.visibility = "hidden"; return; }
-        if (s.style.visibility) s.style.visibility = "";
-        const c = G.utils.clamp(-1, 1, d);
-        s.style.setProperty("transform", `translate(-50%,-50%) translateX(${dir * (c * gap + (d - c) * 12)}vw) translateZ(${-Math.min(a, 3) * depth}px) rotateY(${-dir * c * 50}deg)`, "important");
-        s.style.setProperty("opacity", (1 - Math.min(a, 3) * .22).toFixed(3), "important");
-        s.style.zIndex = 100 - Math.round(a * 10);
-        s.classList.toggle("on", a < .5);
-      });
-      const k = ((Math.round(S.p) % N) + N) % N;
-      nb.textContent = String(k + 1).padStart(2, "0"); gb.style.transform = `scaleX(${(k + 1) / N})`;
+    const st = $(".g-stage"), sl = $$(".g-slide"), th = $$(".g-th"), N = sl.length; if (!st || !N) return;
+    const t = $(".g-t"), m = $(".g-m"), nb = $(".g-n b"), strip = $(".g-strip"), DUR = 5200;
+    let k = 0, timer = 0, t0 = 0, inView = false, hold = 0, raf = 0;
+    const set = (n, fromUser) => {
+      n = (n + N) % N; if (n === k && !fromUser) return;
+      const prev = sl[k]; k = n; const cur = sl[k];
+      prev.classList.remove("on"); cur.classList.add("on");
+      th.forEach((b, i) => { b.classList.toggle("on", i === k); b.style.setProperty("--t", 0); });
+      if (OK) { G.fromTo(cur, { opacity: 0 }, { opacity: 1, duration: 1.1, ease: "sine.inOut", overwrite: true });
+        G.fromTo($(".g-img", cur), { scale: 1.06, filter: "blur(12px)" }, { scale: 1, filter: "blur(0px)", duration: 1.3, ease: "sine.out", overwrite: true });
+        G.to(prev, { opacity: 0, duration: 1.1, ease: "sine.inOut", overwrite: true });
+        G.fromTo([t, m], { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: "power2.out", stagger: .06, delay: .25, overwrite: true }); }
+      else { prev.style.opacity = 0; cur.style.opacity = 1; }
+      t.textContent = cur.dataset.t; m.textContent = cur.dataset.m; nb.textContent = String(k + 1).padStart(2, "0");
+      const b = th[k]; if (strip && b) strip.scrollTo({ left: b.offsetLeft - strip.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" });
+      t0 = performance.now();
     };
-    draw();
-    let tw, timer, inView = false, hold = 0;
-    const go = k => { tw && tw.kill(); tw = G.to(S, { p: k, duration: 1.3, ease: "power3.inOut", onUpdate: draw }); };
-    const next = () => go(Math.round(S.p) + 1), prev = () => go(Math.round(S.p) - 1);
-    const loop = () => { clearTimeout(timer); timer = setTimeout(() => { if (inView && performance.now() > hold && !document.hidden) next(); loop(); }, 3800); };
-    const pause = (ms = 7000) => { hold = performance.now() + ms; };
-    new IntersectionObserver(es => es.forEach(en => { inView = en.isIntersecting; }), { threshold: .35 }).observe(tr);
-    loop();
-    /* tap a side render to bring it forward; tap the front one to open it full screen */
-    sh.forEach((s, i) => s.addEventListener("click", ev => { if (s.classList.contains("on")) return; ev.preventDefault(); ev.stopPropagation(); pause(); const d = ring(i); go(Math.round(S.p + d)); }, true));
-    /* swipe */
-    let tx = 0, ty = 0;
-    tr.addEventListener("touchstart", e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; pause(); }, { passive: true });
-    tr.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) (((dx < 0) !== RTL) ? next : prev)(); }, { passive: true });
-    tr.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") pause(1e9); });
-    tr.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") pause(1500); });
-    $(".g-prev")?.addEventListener("click", () => { pause(); prev(); });
-    $(".g-next")?.addEventListener("click", () => { pause(); next(); });
+    sl.forEach((s, i) => s.style.opacity = i ? 0 : 1);
+    t.textContent = sl[0].dataset.t; m.textContent = sl[0].dataset.m;
+    const tick = now => { raf = requestAnimationFrame(tick);
+      if (!inView || document.hidden) { t0 = now - (th[k].style.getPropertyValue("--t") || 0) * DUR; return; }
+      if (now < hold) { t0 = now; th[k].style.setProperty("--t", 0); return; }
+      const p = Math.min(1, (now - t0) / DUR); th[k].style.setProperty("--t", p.toFixed(3)); if (p >= 1) set(k + 1); };
+    new IntersectionObserver(es => es.forEach(en => { inView = en.isIntersecting; if (inView && !raf) { t0 = performance.now(); raf = requestAnimationFrame(tick); } }), { threshold: .3 }).observe(st);
+    const pause = (ms = 6000) => { hold = performance.now() + ms; };
+    th.forEach((b, i) => b.addEventListener("click", () => { pause(4000); set(i, true); }));
+    let sx = 0, sy = 0;
+    st.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    st.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { pause(); set(k + (((dx < 0) !== RTL) ? 1 : -1), true); } }, { passive: true });
+    st.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") pause(1e9); });
+    st.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") pause(800); });
   })();
   if (rd && rd.showModal) { const v = $("video", rd); $$("[data-reel]").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); v.src = a.getAttribute("href"); rd.showModal(); lenis && lenis.stop(); v.play().catch(() => {}); })); wire(rd, () => { v.pause(); rd.open && rd.close(); }); }
 
