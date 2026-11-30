@@ -180,6 +180,9 @@
       const st = { trigger: c, start: "top 92%", end: "top 35%", scrub: .6 };
       G.fromTo(fr, { clipPath: "inset(10% 14% 10% 14% round 28px)" }, { clipPath: "inset(0% 0% 0% 0% round 22px)", ease: "none", scrollTrigger: st });
       G.fromTo(med, { scale: 1.18 }, { scale: 1, ease: "none", scrollTrigger: st });
+      const ur = $(".ur", c);
+      if (ur) G.fromTo(ur, { "--p": "0%" }, { "--p": "100%", ease: "none", scrollTrigger: { trigger: c, start: "top 70%", end: "top 5%", scrub: .6,
+        onUpdate: s => ur.classList.toggle("done", s.progress > .995 || s.progress < .005) } });
       G.fromTo(copy.children, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: .9, ease: "expo.out", stagger: .07, scrollTrigger: { trigger: c, start: "top 60%", once: true } });
     });
     /* platform: device untilts, callouts float in */
@@ -193,8 +196,13 @@
 
        .fromTo(".feats li", { opacity: 0, y: 16, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: .3, stagger: .08 }, .6);
 
-    /* film: inset frame grows to full screen */
-    G.fromTo(".film-clip", { clipPath: "inset(22% 26% 22% 26% round 28px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none", scrollTrigger: { trigger: ".film", start: "top top", end: "60% top", scrub: true } });
+    /* film: starts as a small window and grows into a large framed screen (never full-bleed) */
+    {
+      const mob = innerWidth <= 760, W_ = innerWidth, H_ = innerHeight;
+      const ex = mob ? 4 : 6, ey = mob ? Math.max(6, (H_ - W_ * (1 - 2 * ex / 100) * 9 / 16) / 2 / H_ * 100) : 7;
+      const sx = mob ? 16 : 28, sy = mob ? Math.min(46, ey + 10) : 27;
+      G.fromTo(".film-clip", { clipPath: `inset(${sy}% ${sx}% ${sy}% ${sx}% round 28px)` }, { clipPath: `inset(${ey}% ${ex}% ${ey}% ${ex}% round ${mob ? 20 : 26}px)`, ease: "none", scrollTrigger: { trigger: ".film", start: "top 60%", end: "55% top", scrub: true } });
+    }
 
     G.fromTo(".film-copy", { opacity: 0, y: 40 }, { opacity: 1, y: 0, ease: "none", scrollTrigger: { trigger: ".film", start: "30% top", end: "60% top", scrub: true } });
 
