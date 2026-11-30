@@ -423,6 +423,8 @@
         const p = S.p, dir = RTL ? -1 : 1;
         sh.forEach((s, i) => {
           const d = i - p, a = Math.abs(d);
+          if (a > 3.2) { if (s.style.visibility !== "hidden") s.style.visibility = "hidden"; return; }
+          if (s.style.visibility) s.style.visibility = "";
           s.style.setProperty("transform", `translate(-50%,-50%) translateX(${dir * (G.utils.clamp(-1, 1, d) * 46 + (d - G.utils.clamp(-1, 1, d)) * 14)}vw) translateZ(${-Math.min(a, 3) * 220}px) rotateY(${-dir * G.utils.clamp(-1, 1, d) * 55}deg)`, "important");
           s.style.setProperty("opacity", a > 3.2 ? 0 : (1 - Math.min(a, 3) * .22).toFixed(3), "important");
           s.style.zIndex = 100 - Math.round(a * 10);
@@ -433,9 +435,15 @@
         if (p > .2 && hint) hint.classList.add("off");
       };
       draw();
-      G.to(S, { p: N - 1, ease: "none", onUpdate: draw,
-        scrollTrigger: { trigger: ".work", start: "top top", end: () => "+=" + (N - 1) * innerHeight * .55, pin: pin, scrub: .7, anticipatePin: 1, invalidateOnRefresh: true,
-          snap: { snapTo: 1 / (N - 1), duration: { min: .2, max: .5 }, delay: .05, ease: "power2.out" } } });
+      let cfST; const tw = G.to(S, { p: N - 1, ease: "none", onUpdate: draw,
+        scrollTrigger: { trigger: ".work", start: "top top", end: () => "+=" + (N - 1) * innerHeight * .28, pin: pin, scrub: .4, anticipatePin: 1, invalidateOnRefresh: true,
+          snap: { snapTo: 1 / (N - 1), duration: { min: .15, max: .35 }, delay: .02, ease: "power2.out" } } });
+      cfST = tw.scrollTrigger;
+      const go = k => { k = G.utils.clamp(0, N - 1, k); const y = cfST.start + (cfST.end - cfST.start) * k / (N - 1); lenis ? lenis.scrollTo(y, { duration: .5 }) : scrollTo({ top: y, behavior: "smooth" }); };
+      let tx = 0, ty = 0; const trk = $(".track");
+      trk.addEventListener("touchstart", e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+      trk.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) go(Math.round(S.p) + (((dx < 0) !== RTL) ? 1 : -1)); }, { passive: true });
     }
   }
   if (rd && rd.showModal) { const v = $("video", rd); $$("[data-reel]").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); v.src = a.getAttribute("href"); rd.showModal(); lenis && lenis.stop(); v.play().catch(() => {}); })); wire(rd, () => { v.pause(); rd.open && rd.close(); }); }
