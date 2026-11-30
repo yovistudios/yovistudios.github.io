@@ -36,7 +36,7 @@
   addEventListener("wheel", stopEv, { passive: false, capture: true });
   addEventListener("touchmove", stopEv, { passive: false, capture: true });
   addEventListener("keydown", e => { if (dwelling && ["ArrowDown","PageDown","Space"," ","End"].includes(e.key)) e.preventDefault(); }, true);
-  const dwell = (ms = 1700) => {
+  const dwell = (ms = 1100) => {
     if (dwelling || performance.now() - dwellEnd < 500 || performance.now() < (window.__navLock || 0)) return;
     dwelling = true; lenis && lenis.stop();
     setTimeout(() => { dwelling = false; dwellEnd = performance.now(); lenis && lenis.start(); }, ms);
@@ -196,10 +196,8 @@
       const cs = ctl.scrollTrigger, dur = ctl.duration();
       if (cs) chs.forEach((c, i) => { const t = i ? i * 1.4 + .62 : .45; dwellAt({ start: () => cs.start + (cs.end - cs.start) * Math.min(.98, t / dur) }); });
       dwellAt({ trigger: ".film", start: "60% top" });
-      if (innerWidth > 760) dwellAt({ trigger: ".device-wrap", start: "center 58%" });
-      else dwellAt({ trigger: ".phone", start: "center 55%" });
     });
-    dtl.fromTo(".device", { scale: .94, y: 40, opacity: .6 }, { scale: 1, y: 0, opacity: 1, duration: 1, ease: "power2.out" })
+    dtl
        .fromTo(".xp-head", { y: 0 }, { y: -16, duration: .6 }, .5)
        .fromTo(".phone", { y: 80, opacity: 0, rotate: 6 }, { y: 0, opacity: 1, rotate: 0, duration: .6 }, .3)
        .fromTo(".feats li", { opacity: 0, y: 16, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: .3, stagger: .08 }, .6);
@@ -419,6 +417,20 @@
       else if (dy > 90) lb.close(); }, { passive: true });
     addEventListener("keydown", e => { if (!lb.open) return; if (e.key === "ArrowRight") show(at + (RTL ? -1 : 1), 1); if (e.key === "ArrowLeft") show(at + (RTL ? 1 : -1), -1); });
     wire(lb, () => lb.open && lb.close()); }
+  /* platform: 3D laptop — the lid opens as it scrolls in, the screen plays the platform film */
+  (() => {
+    const lap = $(".laptop"); if (!lap) return;
+    const lid = $(".lid", lap), cover = $(".live-cover"), v = $(".lc-vid");
+    const playV = () => { if (!v) return; v.preload = "auto"; v.play().catch(() => {}); cover && cover.classList.add("open"); };
+    if (OK) {
+      G.fromTo(lap, { rotationX: 24, y: 60, scale: .9 }, { rotationX: 6, y: 0, scale: 1, ease: "none", scrollTrigger: { trigger: lap, start: "top 98%", end: "top 30%", scrub: .6 } });
+      G.fromTo(lid, { rotationX: -100 }, { rotationX: 0, ease: "power1.out", scrollTrigger: { trigger: lap, start: "top 96%", end: "top 35%", scrub: .6, onLeave: playV, onEnterBack: playV } });
+      ST.create({ trigger: lap, start: "top 60%", onEnter: playV });
+    } else playV();
+  })();
+  /* WhatsApp button steps aside while the form is on screen */
+  (() => { const w = $(".wa"), f = $(".contact form") || $(".contact"); if (!w || !f) return;
+    new IntersectionObserver(es => es.forEach(en => w.classList.toggle("tuck", en.isIntersecting)), { threshold: .05 }).observe(f); })();
   /* mobile gallery: pinned 3D carousel — the page holds until every render has been seen */
   if (innerWidth < 761 && OK) {
     const pin = $(".work-pin"), sh = $$(".shot"), nb = $(".g-n b"), gb = $(".g-bar i"), hint = $(".g-hint"), N = sh.length;
