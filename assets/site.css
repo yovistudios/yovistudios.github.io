@@ -1209,3 +1209,9 @@ footer.ft.lq{--cap:#0E2C86}
 .film-copy{transform:translateY(calc((100svh - 100lvh) / 2))}
 .live.max,.device .live.max{height:100dvh}
 }
+@media (max-width:760px){
+.ch{display:flex;flex-direction:column;justify-content:center;gap:22px;padding:150px 16px 24px}
+.ch .ch-media{position:relative!important;inset:auto!important;top:auto!important;width:100%;flex:0 0 auto}
+.ch .ch-copy{position:relative!important;inset:auto!important;bottom:auto!important;padding:0}
+.ch-copy h3{font-size:28px}
+}
