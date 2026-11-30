@@ -124,8 +124,22 @@
         requestAnimationFrame(apply);
       };
       requestAnimationFrame(apply);
+      /* film moment: once the film fills the screen, hold the page still briefly so it registers */
+      let held = false, holding = false;
+      const block = e => { if (holding) e.preventDefault(); };
+      addEventListener("touchmove", block, { passive: false }); addEventListener("wheel", block, { passive: false });
+      addEventListener("keydown", e => { if (holding && ["ArrowDown","ArrowUp","PageDown","PageUp","Space"," "].includes(e.key)) e.preventDefault(); });
+      const holdFilm = s => {
+        if (s.progress < .55) held = false;
+        if (held || s.direction < 0 || s.progress < .86) return;
+        held = holding = true;
+        const y = s.start + (s.end - s.start) * .9;
+        if (lenis) { lenis.stop(); lenis.scrollTo(y, { immediate: true, force: true }); } else scrollTo(0, y);
+        document.documentElement.classList.add("hold");
+        setTimeout(() => { holding = false; document.documentElement.classList.remove("hold"); lenis && lenis.start(); }, 2600);
+      };
       const tl = G.timeline({ scrollTrigger: { trigger: ".hx", start: "top top", end: "bottom bottom", scrub: .8,
-        onUpdate: s => { p = s.progress; st.closest(".hx").classList.toggle("lit", p > .6); const k = p < .3 ? 0 : p < .62 ? 1 : 2; steps.forEach((li, i) => li.classList.toggle("on", i === k));
+        onUpdate: s => { p = s.progress; st.closest(".hx").classList.toggle("lit", p > .6); holdFilm(s); const k = p < .3 ? 0 : p < .62 ? 1 : 2; steps.forEach((li, i) => li.classList.toggle("on", i === k));
           if (p > .35 && vid && !vid.src) { vid.src = vid.dataset.src; vid.play().catch(() => {}); } } } });
       tl.to(".hx-lens", { opacity: 0, duration: .25 }, .2)
         .to([".hx-sketch", ".hx-real"], { scale: 1.55, duration: .35, ease: "power1.inOut" }, .3)

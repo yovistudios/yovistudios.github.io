@@ -1181,3 +1181,7 @@ footer.ft .bigmark,footer.ft .f-cols,footer.ft .foot{display:none}
 .phone{height:min(62svh,460px)!important}
 .feats{padding:0 var(--pad)}
 }
+.hx{height:380svh}
+@media (max-width:760px){.hx{height:330svh}}
+html.hold,html.hold body{overflow:hidden;overscroll-behavior:none;touch-action:none}
+@media (max-width:860px){html[dir=rtl] .island,html[dir=ltr] .island{left:10px;right:10px;width:auto;transform:none}html[dir=rtl] .island.away,html[dir=ltr] .island.away{transform:translateY(-180%)}}
