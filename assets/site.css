@@ -1201,3 +1201,11 @@ footer.ft.lq{--cap:#0E2C86}
 .island{transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1),filter .7s}
 .island.away,html[dir=rtl] .island.away,html[dir=ltr] .island.away{opacity:0;filter:blur(6px);pointer-events:none;transform:translateX(-50%) translateY(-14px)}
 @media (max-width:860px){.island.away,html[dir=rtl] .island.away,html[dir=ltr] .island.away{transform:translateY(-14px)}}
+/* iOS: pinned scenes fill the full (large) viewport so no strip shows when the toolbars collapse */
+@supports (height:100lvh){
+.hx .hero-pin,.ch-pin,.film-pin,.story-pin{height:100lvh}
+.hx .hero-copy{padding-bottom:calc(clamp(40px,8vh,90px) + (100lvh - 100svh))}
+.ch-copy{bottom:calc(84px + (100lvh - 100svh))}
+.film-copy{transform:translateY(calc((100svh - 100lvh) / 2))}
+.live.max,.device .live.max{height:100dvh}
+}
