@@ -1172,8 +1172,8 @@ footer.ft .bigmark,footer.ft .f-cols,footer.ft .foot{display:none}
 .mrow{perspective:none}
 .mtrack .tile:hover{transform:none}
 /* form: required star inline */
-.contact label{display:block}
-.contact label .req{display:inline;margin-inline-start:4px}
+.contact label .lt{display:block}
+.contact label .req{margin-inline-start:4px}
 /* platform on mobile: natural flow, nothing hidden or cut */
 @media (max-width:760px){
 .xp{height:auto!important}
@@ -1185,3 +1185,15 @@ footer.ft .bigmark,footer.ft .f-cols,footer.ft .foot{display:none}
 @media (max-width:760px){.hx{height:330svh}}
 html.hold,html.hold body{overflow:hidden;overscroll-behavior:none;touch-action:none}
 @media (max-width:860px){html[dir=rtl] .island,html[dir=ltr] .island{left:10px;right:10px;width:auto;transform:none}html[dir=rtl] .island.away,html[dir=ltr] .island.away{transform:translateY(-180%)}}
+.hx{height:440svh}
+@media (max-width:760px){.hx{height:420svh}}
+html.hold,html.hold body{overflow:visible;touch-action:auto}
+/* liquid section joins */
+.lq{--lq:0;position:relative}
+.lq::before{content:"";position:absolute;z-index:6;left:-5%;right:-5%;top:0;height:calc(var(--lq) * 16vh);pointer-events:none;background:var(--cap);
+  border-radius:0 0 50% 50% / 0 0 100% 100%}
+.story.lq{--cap:#E7ECF7}
+.chapters.lq{--cap:#F8F6F1}
+.contact.lq{--cap:#F6F3EE}
+footer.ft.lq{--cap:#0E2C86}
+@media (max-width:760px){.lq::before{height:calc(var(--lq) * 10vh)}}

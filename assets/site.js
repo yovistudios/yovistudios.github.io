@@ -30,6 +30,19 @@
 
   /* ---------- smooth scroll ---------- */
   let lenis = null;
+  /* dwell: when a film fills the view while scrolling down, pause scrolling briefly so it registers */
+  let dwelling = false, dwellEnd = 0;
+  const stopEv = e => { if (dwelling) e.preventDefault(); };
+  addEventListener("wheel", stopEv, { passive: false, capture: true });
+  addEventListener("touchmove", stopEv, { passive: false, capture: true });
+  addEventListener("keydown", e => { if (dwelling && ["ArrowDown","PageDown","Space"," ","End"].includes(e.key)) e.preventDefault(); }, true);
+  const dwell = (ms = 1700) => {
+    if (dwelling || performance.now() - dwellEnd < 500) return;
+    dwelling = true; lenis && lenis.stop();
+    setTimeout(() => { dwelling = false; dwellEnd = performance.now(); lenis && lenis.start(); }, ms);
+  };
+  const dwellAt = (cfg) => window.ScrollTrigger && ScrollTrigger.create({ ...cfg,
+    onEnter: s => { if (Math.abs(s.getVelocity()) < 4500) dwell(cfg.ms); } });
   if (OK && window.Lenis) {
     lenis = new Lenis({ duration: 1.15, smoothWheel: true });
     lenis.on("scroll", ST.update);
@@ -124,19 +137,9 @@
         requestAnimationFrame(apply);
       };
       requestAnimationFrame(apply);
-      /* film moment: once the film fills the screen, hold the page still briefly so it registers */
-      let held = false, holding = false;
-      const block = e => { if (holding) e.preventDefault(); };
-      addEventListener("touchmove", block, { passive: false }); addEventListener("wheel", block, { passive: false });
-      addEventListener("keydown", e => { if (holding && ["ArrowDown","ArrowUp","PageDown","PageUp","Space"," "].includes(e.key)) e.preventDefault(); });
       const holdFilm = s => {
-        if (s.progress < .55) held = false;
-        if (held || s.direction < 0 || s.progress < .86) return;
-        held = holding = true;
-        const y = s.start + (s.end - s.start) * .9;
-        if (lenis) { lenis.stop(); lenis.scrollTo(y, { immediate: true, force: true }); } else scrollTo(0, y);
-        document.documentElement.classList.add("hold");
-        setTimeout(() => { holding = false; document.documentElement.classList.remove("hold"); lenis && lenis.start(); }, 2600);
+        const pp = holdFilm.last ?? 0; holdFilm.last = s.progress;
+        if (s.direction > 0 && pp < .74 && s.progress >= .74 && s.progress < .9) dwell(2000);
       };
       const tl = G.timeline({ scrollTrigger: { trigger: ".hx", start: "top top", end: "bottom bottom", scrub: .8,
         onUpdate: s => { p = s.progress; st.closest(".hx").classList.toggle("lit", p > .6); holdFilm(s); const k = p < .3 ? 0 : p < .62 ? 1 : 2; steps.forEach((li, i) => li.classList.toggle("on", i === k));
@@ -172,6 +175,14 @@
 
     /* platform: device untilts, callouts float in */
     const dtl = G.timeline({ scrollTrigger: { trigger: ".xp", start: "top top", end: "bottom bottom", scrub: 1 } });
+    /* dwell points for every film moment */
+    requestAnimationFrame(() => {
+      const cs = ctl.scrollTrigger, dur = ctl.duration();
+      if (cs) chs.forEach((c, i) => { const t = i ? i * 1.4 + .62 : .45; dwellAt({ start: () => cs.start + (cs.end - cs.start) * Math.min(.98, t / dur) }); });
+      dwellAt({ trigger: ".film", start: "60% top" });
+      if (innerWidth > 760) dwellAt({ trigger: ".device-wrap", start: "center 58%" });
+      else dwellAt({ trigger: ".phone", start: "center 55%" });
+    });
     dtl.fromTo(".device", { scale: .94, y: 40, opacity: .6 }, { scale: 1, y: 0, opacity: 1, duration: 1, ease: "power2.out" })
        .fromTo(".xp-head", { y: 0 }, { y: -16, duration: .6 }, .5)
        .fromTo(".phone", { y: 80, opacity: 0, rotate: 6 }, { y: 0, opacity: 1, rotate: 0, duration: .6 }, .3)
@@ -229,6 +240,16 @@
 
   /* logo wall: liquid stagger reveal */
   $$(".btn").forEach(b => b.addEventListener("pointerenter", ev => { const r = b.getBoundingClientRect(); b.style.setProperty("--bx", (ev.clientX - r.left) + "px"); b.style.setProperty("--by", (ev.clientY - r.top) + "px"); }));
+  /* liquid section joins: the previous section's colour drips over the top edge and settles flat as you scroll in */
+  if (OK) $$(".story,.chapters,footer.ft").forEach(sec => {
+    sec.classList.add("lq");
+    G.fromTo(sec, { "--lq": 1 }, { "--lq": 0, ease: "none", scrollTrigger: { trigger: sec, start: "top 100%", end: "top 30%", scrub: .6 } });
+  });
+  /* headings: words lift in with a soft skew */
+  if (OK) $$("h2:not(.reveal-lines)").forEach(h => {
+    if (h.closest(".hero,.ch-head,.lc-go")) return;
+    G.fromTo(h, { y: 40, skewY: 3, opacity: 0, filter: "blur(8px)" }, { y: 0, skewY: 0, opacity: 1, filter: "blur(0px)", duration: 1.2, ease: EASE, scrollTrigger: { trigger: h, start: "top 88%", once: true } });
+  });
   /* liquid: scroll tube + pointer light on glass */
   (() => {
     const root = document.documentElement;
