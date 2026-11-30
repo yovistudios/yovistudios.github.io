@@ -1352,3 +1352,16 @@ dialog::backdrop{background:rgba(4,10,28,.94);-webkit-backdrop-filter:blur(10px)
 @media (max-width:760px){.work-pin>.work-top,.work-pin>.g-ui{align-self:stretch;width:auto;box-sizing:border-box}.work-pin{gap:22px;min-height:0}}
 @media (max-width:760px){.work-pin>.work-top,.work-pin>.g-ui{margin-inline:0;width:100%}.work-pin{justify-content:flex-start}.g-ui{padding:0 7vw!important}}
 @media (max-width:760px){.track{align-items:flex-start!important;transition:height .45s cubic-bezier(.2,.7,.2,1)}}
+/* ===== mobile: pinned 3D render carousel ===== */
+@media (max-width:760px){
+html.cf .work-pin{height:100lvh!important;padding:calc(70px + env(safe-area-inset-top)) 0 calc(30px + env(safe-area-inset-bottom))!important;justify-content:center!important;gap:18px!important;overflow:hidden!important}
+html.cf .track{display:block!important;position:relative!important;height:58svh!important;width:100%!important;padding:0!important;overflow:visible!important;
+  perspective:1100px;transform-style:preserve-3d;transition:none!important;scroll-snap-type:none}
+html.cf .shot,html.cf .shot:nth-child(n){position:absolute!important;left:50%!important;top:50%!important;width:auto!important;flex:none!important;
+  transition:none!important;will-change:transform,opacity;backface-visibility:hidden;opacity:1}
+html.cf .shot a,html.cf .shot:nth-child(n) a{width:auto!important;display:block}
+html.cf .shot img{width:auto!important;height:auto!important;max-width:80vw!important;max-height:46svh!important;display:block}
+html.cf .shot figcaption{opacity:0;transition:opacity .35s;justify-content:center}
+html.cf .shot.on figcaption{opacity:1}
+html.cf .shot a{box-shadow:0 30px 50px -24px rgba(11,52,119,.45)}
+}

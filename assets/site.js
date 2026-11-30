@@ -203,7 +203,10 @@
     const dist = () => Math.max(0, track.scrollWidth - innerWidth);
     const MOB = innerWidth < 761;
     const trackTw = MOB ? null : G.to(track, { x: () => (RTL ? 1 : -1) * dist(), ease: "none", scrollTrigger: { trigger: ".work", start: "top top", end: () => "+=" + dist(), pin: ".work-pin", scrub: 1, invalidateOnRefresh: true,
-      onUpdate: s => { bar.style.transform = `scaleX(${s.progress})`;  } } });
+      onUpdate: s => { bar.style.transform = `scaleX(${s.progress})`; tilt(); } } });
+    function tilt() { if (MOB) return; const W = innerWidth; $$(".shot").forEach(el => { const r = el.getBoundingClientRect(), d = G.utils.clamp(-1.4, 1.4, ((r.left + r.width / 2) - W / 2) / (W / 2));
+      G.set(el, { rotationY: -d * 16, z: -Math.abs(d) * 90, transformPerspective: 1400, transformOrigin: "50% 50%" }); }); }
+    tilt();
 
 
     /* unbuilt → real: each render wipes from drawing to photoreal as it crosses the frame */
@@ -410,17 +413,29 @@
       else if (dy > 90) lb.close(); }, { passive: true });
     addEventListener("keydown", e => { if (!lb.open) return; if (e.key === "ArrowRight") show(at + (RTL ? -1 : 1), 1); if (e.key === "ArrowLeft") show(at + (RTL ? 1 : -1), -1); });
     wire(lb, () => lb.open && lb.close()); }
-  /* mobile gallery: swipe carousel, native ratio, active render in focus */
-  if (innerWidth < 761) {
-    const tr = $(".track"), sh = $$(".shot"), nb = $(".g-n b"), gb = $(".g-bar i"), hint = $(".g-hint");
-    if (tr && sh.length) {
-      let raf = 0;
-      const upd = () => { raf = 0; const mid = innerWidth / 2; let best = 0, bd = 1e9;
-        sh.forEach((s, k) => { const r = s.getBoundingClientRect(), c = r.left + r.width / 2, d = Math.abs(c - mid);
-          const f = Math.min(1, d / (r.width * .9)); s.style.setProperty("--f", f.toFixed(3)); if (d < bd) { bd = d; best = k; } });
-        nb.textContent = String(best + 1).padStart(2, "0"); tr.style.height = sh[best].offsetHeight + "px"; gb.style.transform = `scaleX(${(best + 1) / sh.length})`; };
-      tr.addEventListener("scroll", () => { raf || (raf = requestAnimationFrame(upd)); hint && hint.classList.add("off"); }, { passive: true });
-      upd(); addEventListener("resize", upd);
+  /* mobile gallery: pinned 3D carousel — the page holds until every render has been seen */
+  if (innerWidth < 761 && OK) {
+    const pin = $(".work-pin"), sh = $$(".shot"), nb = $(".g-n b"), gb = $(".g-bar i"), hint = $(".g-hint"), N = sh.length;
+    if (pin && N) {
+      document.documentElement.classList.add("cf");
+      const S = { p: 0 }; let last = -1;
+      const draw = () => {
+        const p = S.p, dir = RTL ? -1 : 1;
+        sh.forEach((s, i) => {
+          const d = i - p, a = Math.abs(d);
+          s.style.setProperty("transform", `translate(-50%,-50%) translateX(${dir * (G.utils.clamp(-1, 1, d) * 46 + (d - G.utils.clamp(-1, 1, d)) * 14)}vw) translateZ(${-Math.min(a, 3) * 220}px) rotateY(${-dir * G.utils.clamp(-1, 1, d) * 55}deg)`, "important");
+          s.style.setProperty("opacity", a > 3.2 ? 0 : (1 - Math.min(a, 3) * .22).toFixed(3), "important");
+          s.style.zIndex = 100 - Math.round(a * 10);
+          s.classList.toggle("on", a < .5);
+        });
+        const k = Math.round(p); if (k !== last) { last = k; nb.textContent = String(k + 1).padStart(2, "0"); }
+        gb.style.transform = `scaleX(${(p + 1) / N})`;
+        if (p > .2 && hint) hint.classList.add("off");
+      };
+      draw();
+      G.to(S, { p: N - 1, ease: "none", onUpdate: draw,
+        scrollTrigger: { trigger: ".work", start: "top top", end: () => "+=" + (N - 1) * innerHeight * .55, pin: pin, scrub: .7, anticipatePin: 1, invalidateOnRefresh: true,
+          snap: { snapTo: 1 / (N - 1), duration: { min: .2, max: .5 }, delay: .05, ease: "power2.out" } } });
     }
   }
   if (rd && rd.showModal) { const v = $("video", rd); $$("[data-reel]").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); v.src = a.getAttribute("href"); rd.showModal(); lenis && lenis.stop(); v.play().catch(() => {}); })); wire(rd, () => { v.pause(); rd.open && rd.close(); }); }
