@@ -61,7 +61,13 @@
   };
   let navLock = 0;
   const goTo = h => { const el = $(h); if (!el) return; navLock = window.__navLock = performance.now() + 2400; document.querySelector(".island")?.classList.remove("away"); { const off = el.matches(".chapters,.hx,.xp,.film") ? 0 : -84; lenis ? lenis.scrollTo(el, { offset: off, duration: 1.6 }) : scrollTo({ top: el.getBoundingClientRect().top + scrollY + off, behavior: "smooth" }); } };
-  $$('a[href^="#"]').forEach(a => a.addEventListener("click", ev => { const h = a.getAttribute("href"); if (h.length > 1 && $(h)) { ev.preventDefault(); goTo(h); closeSheet(); } }));
+  $$('a[href^="#"]').forEach(a => a.addEventListener("click", ev => { const h = a.getAttribute("href"); if (h.length > 1 && $(h)) { ev.preventDefault(); closeSheet(); if (h === "#contact") toForm(); else goTo(h); } }));
+  /* every "Book a demo" / "Contact" lands on the form, cursor in the name field */
+  function toForm() { const f = $('.contact input[name="name"]'); if (!f) return goTo("#contact");
+    navLock = window.__navLock = performance.now() + 2400; $(".island")?.classList.remove("away");
+    const y = f.getBoundingClientRect().top + scrollY - Math.min(innerHeight * .3, 220);
+    const done = () => { f.focus({ preventScroll: true }); f.closest("label")?.classList.add("pulse"); setTimeout(() => f.closest("label")?.classList.remove("pulse"), 1600); };
+    lenis ? lenis.scrollTo(y, { duration: 1.6, onComplete: done }) : (scrollTo({ top: y, behavior: "smooth" }), setTimeout(done, 900)); }
 
   /* ---------- loader → hero ---------- */
   let seen = false; try { seen = sessionStorage.getItem("yovi-l") === "1"; } catch (e) {}
