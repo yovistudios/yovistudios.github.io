@@ -208,7 +208,7 @@
 
     /* unbuilt → real: each render wipes from drawing to photoreal as it crosses the frame */
     /* gallery: each render opens from a soft rounded window and settles (no blueprint) */
-    $$(".shot .rv").forEach(u => {
+    if (!MOB) $$(".shot .rv").forEach(u => {
       const img = $("img", u), st = MOB ? { trigger: u, start: "top 92%", end: "top 45%", scrub: true }
         : { trigger: u, containerAnimation: trackTw, start: RTL ? "right 100%" : "left 100%", end: RTL ? "right 55%" : "left 55%", scrub: true };
       G.fromTo(u, { clipPath: "inset(14% 10% 14% 10% round 40px)" }, { clipPath: "inset(0% 0% 0% 0% round 22px)", ease: "none", scrollTrigger: st });
@@ -266,12 +266,11 @@
   /* parallax depth inside media windows */
   if (OK) {
     $$(".film-clip video").forEach(v => G.fromTo(v, { yPercent: -6, scale: 1.12 }, { yPercent: 6, scale: 1.12, ease: "none", scrollTrigger: { trigger: ".film", start: "top bottom", end: "bottom top", scrub: true } }));
-    if (innerWidth < 761) $$(".shot .rv img").forEach(i => G.fromTo(i, { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: i.parentElement, start: "top bottom", end: "bottom top", scrub: true } }));
   }
   /* fluid: media stretches with scroll speed, then settles like liquid */
   if (OK && lenis) {
     const desk = innerWidth > 760;
-    const shots = $$(desk ? ".shot" : ".shot, .ch-media, .film-clip");
+    const shots = $$(desk ? ".shot" : ".ch-media, .film-clip");
     const setS = shots.map(el => G.quickTo(el, desk ? "skewX" : "skewY", { duration: .8, ease: "power3.out" }));
     const blobs = $$(".blobs i").map(el => G.quickTo(el, "scaleY", { duration: 1.2, ease: "power3.out" }));
     lenis.on("scroll", e => {
@@ -398,7 +397,32 @@
   /* ---------- dialogs ---------- */
   const lb = $("#lb"), rd = $("#reel-dlg");
   const wire = (d, close) => { $("button", d).addEventListener("click", close); d.addEventListener("click", ev => { if (ev.target === d) close(); }); d.addEventListener("close", () => { close(); lenis && lenis.start(); }); };
-  if (lb && lb.showModal) { $$("[data-lb]").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); const i = $("img", lb); i.src = a.getAttribute("href"); i.alt = $("img", a).alt; lb.showModal(); lenis && lenis.stop(); })); wire(lb, () => lb.open && lb.close()); }
+  if (lb && lb.showModal) {
+    const links = $$("[data-lb]"), li = $("img", lb), cap = $(".lb-cap", lb), num = $(".lb-n", lb); let at = 0;
+    const show = (k, dir = 0) => { at = (k + links.length) % links.length; const a = links[at];
+      li.src = a.getAttribute("href"); li.alt = $("img", a).alt; cap.textContent = li.alt; num.textContent = String(at + 1).padStart(2, "0") + " / " + String(links.length).padStart(2, "0");
+      if (dir) G.fromTo(li, { x: dir * 60 * (RTL ? -1 : 1), opacity: 0 }, { x: 0, opacity: 1, duration: .5, ease: "expo.out" }); };
+    links.forEach((a, k) => a.addEventListener("click", ev => { ev.preventDefault(); show(k); lb.showModal(); lenis && lenis.stop(); }));
+    let sx = 0, sy = 0;
+    lb.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    lb.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { const fwd = (dx < 0) !== RTL; show(at + (fwd ? 1 : -1), fwd ? 1 : -1); }
+      else if (dy > 90) lb.close(); }, { passive: true });
+    addEventListener("keydown", e => { if (!lb.open) return; if (e.key === "ArrowRight") show(at + (RTL ? -1 : 1), 1); if (e.key === "ArrowLeft") show(at + (RTL ? 1 : -1), -1); });
+    wire(lb, () => lb.open && lb.close()); }
+  /* mobile gallery: swipe carousel, native ratio, active render in focus */
+  if (innerWidth < 761) {
+    const tr = $(".track"), sh = $$(".shot"), nb = $(".g-n b"), gb = $(".g-bar i"), hint = $(".g-hint");
+    if (tr && sh.length) {
+      let raf = 0;
+      const upd = () => { raf = 0; const mid = innerWidth / 2; let best = 0, bd = 1e9;
+        sh.forEach((s, k) => { const r = s.getBoundingClientRect(), c = r.left + r.width / 2, d = Math.abs(c - mid);
+          const f = Math.min(1, d / (r.width * .9)); s.style.setProperty("--f", f.toFixed(3)); if (d < bd) { bd = d; best = k; } });
+        nb.textContent = String(best + 1).padStart(2, "0"); tr.style.height = sh[best].offsetHeight + "px"; gb.style.transform = `scaleX(${(best + 1) / sh.length})`; };
+      tr.addEventListener("scroll", () => { raf || (raf = requestAnimationFrame(upd)); hint && hint.classList.add("off"); }, { passive: true });
+      upd(); addEventListener("resize", upd);
+    }
+  }
   if (rd && rd.showModal) { const v = $("video", rd); $$("[data-reel]").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); v.src = a.getAttribute("href"); rd.showModal(); lenis && lenis.stop(); v.play().catch(() => {}); })); wire(rd, () => { v.pause(); rd.open && rd.close(); }); }
 
   /* ---------- enquiry form → WhatsApp / email ---------- */
