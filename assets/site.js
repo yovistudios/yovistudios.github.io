@@ -174,36 +174,19 @@
     if (sw.length) ST.create({ trigger: ".story", start: "top top", end: "bottom bottom", scrub: true, onUpdate: s => { const n = Math.round(s.progress * 1.15 * sw.length); sw.forEach((w, i) => w.classList.toggle("on", i < n)); } });
     G.fromTo(".story-bg img", { scale: 1.3 }, { scale: 1.05, ease: "none", scrollTrigger: { trigger: ".story", start: "top bottom", end: "bottom top", scrub: true } });
 
-    /* chapters: each service opens through the brand circle */
-    const chs = $$(".ch"), dots = $$(".ch-dots i"), cx = RTL ? "25%" : "75%";
-    const ctl = G.timeline({ scrollTrigger: { trigger: ".chapters", start: "top top", end: "bottom bottom", scrub: 1,
-      onUpdate: s => { const k = Math.min(2, Math.floor(s.progress * 3 * .999)); dots.forEach((d, i) => d.classList.toggle("on", i === k));
-        chs.forEach((c, i) => { const v = $("video", c); if (v) (i === k ? v.play().catch(() => {}) : v.pause()); }); } } });
-    /* services: one film dissolves into the next — soft focus, gentle depth, never a hard cut */
-    chs.forEach((c, i) => {
-      const copy = $(".ch-copy", c), med = $(".ch-media", c), at = .8 + i * 1.4, ur = $(".ur", c);
-      if (i > 0) {
-        ctl.fromTo(c, { opacity: 0 }, { opacity: 1, duration: .9, ease: "sine.inOut" }, at - .45);
-        ctl.fromTo(med, { scale: 1.1, filter: "blur(16px) saturate(.8)" }, { scale: 1, filter: "blur(0px) saturate(1)", duration: .9, ease: "sine.inOut" }, at - .45);
-        ctl.to($(".ch-media", chs[i - 1]), { scale: .96, filter: "blur(10px)", duration: .9, ease: "sine.inOut" }, at - .45);
-      } else {
-        /* the services title stands alone first, then gives way to the first service */
-        ctl.fromTo(".ch-head", { opacity: 0, y: 30, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: .3, ease: "power2.out" }, 0);
-        ctl.to(".ch-head", { opacity: 0, y: -24, filter: "blur(8px)", duration: .3, ease: "power2.in" }, at - .5);
-        G.set(c, { opacity: 1 });
-        ctl.fromTo(med, { scale: 1.12, filter: "blur(18px) brightness(.55)" }, { scale: 1, filter: "blur(0px) brightness(1)", duration: .8, ease: "sine.inOut" }, at - .45);
-      }
-      ctl.fromTo(copy, { y: 50, opacity: 0, filter: "blur(10px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: .45, ease: "power2.out" }, at + (i ? .15 : .1));
-      if (ur) ctl.fromTo(ur, { "--p": "0%" }, { "--p": "100%", duration: .8, ease: "power1.inOut", onUpdate() { ur.classList.toggle("done", this.progress() > .995 || this.progress() < .005); } }, at + .05);
-      if (i < chs.length - 1) ctl.to(copy, { y: -40, opacity: 0, filter: "blur(8px)", duration: .4, ease: "power2.in" }, at + .85);
+    /* services: three cards stack on scroll — each new one glides over the last, which settles back and dims */
+    const cards = $$(".sc");
+    cards.forEach((c, i) => {
+      const inn = $(".sc-in", c), med = $(".sc-media > *", c), copy = $(".sc-copy", c);
+      G.fromTo(med, { scale: 1.14 }, { scale: 1, ease: "none", scrollTrigger: { trigger: c, start: "top bottom", end: "top 15%", scrub: true } });
+      G.fromTo(copy.children, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .9, ease: "expo.out", stagger: .07, scrollTrigger: { trigger: c, start: "top 55%", once: true } });
+      const nx = cards[i + 1];
+      if (nx) G.to(inn, { scale: .94, filter: "brightness(.72)", ease: "none", scrollTrigger: { trigger: nx, start: "top bottom", end: "top 20%", scrub: true } });
     });
-
     /* platform: device untilts, callouts float in */
     const dtl = G.timeline({ scrollTrigger: { trigger: ".xp", start: "top top", end: "bottom bottom", scrub: 1 } });
     /* dwell points for every film moment */
     requestAnimationFrame(() => {
-      const cs = ctl.scrollTrigger, dur = ctl.duration();
-      if (cs) chs.forEach((c, i) => { const t = .8 + i * 1.4 + .45; dwellAt({ start: () => cs.start + (cs.end - cs.start) * Math.min(.98, t / dur) }); });
       dwellAt({ trigger: ".film", start: "60% top" });
     });
     dtl
@@ -246,7 +229,7 @@
   /* logo wall: liquid stagger reveal */
   $$(".btn").forEach(b => b.addEventListener("pointerenter", ev => { const r = b.getBoundingClientRect(); b.style.setProperty("--bx", (ev.clientX - r.left) + "px"); b.style.setProperty("--by", (ev.clientY - r.top) + "px"); }));
   /* liquid section joins: the previous section's colour drips over the top edge and settles flat as you scroll in */
-  if (OK) $$(".story,.chapters,.xp,.zoom-sec,.clients,.contact,footer.ft").forEach(sec => {
+  if (OK) $$(".story,.svc3,.xp,.zoom-sec,.clients,.contact,footer.ft").forEach(sec => {
     sec.classList.add("lq");
     G.fromTo(sec, { "--lq": 1 }, { "--lq": 0, ease: "none", scrollTrigger: { trigger: sec, start: "top 100%", end: "top 30%", scrub: .6 } });
   });
