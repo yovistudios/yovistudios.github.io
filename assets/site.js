@@ -83,6 +83,16 @@
       .add(() => { done(); heroIn(0); }, "-=.7");
   }
 
+  /* ---------- video sources: light mp4 on phones, WebM on desktop ---------- */
+  const PH = innerWidth < 761 || (navigator.connection && /2g|3g/.test(navigator.connection.effectiveType || ""));
+  const WEBM = !PH && document.createElement("video").canPlayType('video/webm; codecs="vp9"') === "probably";
+  const pickV = u => { if (!u || !/media\/(film|anara)\/[^/]+\.mp4$/.test(u)) return u; return PH ? u.replace(/\.mp4$/, "-m.mp4") : (WEBM && !/al-murjan/.test(u) ? u.replace(/\.mp4$/, ".webm") : u); };
+  window.__pickV = pickV;
+  $$("video").forEach(v => {
+    const s = v.getAttribute("src"); if (s) { const n = pickV(s); if (n !== s) v.setAttribute("src", n); }
+    if (v.dataset.src) v.dataset.src = pickV(v.dataset.src);
+  });
+  $$("[data-reel]").forEach(a => a.setAttribute("href", pickV(a.getAttribute("href"))));
   /* ---------- language curtain ---------- */
   const curtain = $(".curtain");
   $$("a[data-tr]").forEach(a => a.addEventListener("click", ev => { if (RM || ev.metaKey || ev.ctrlKey) return; ev.preventDefault(); try { sessionStorage.setItem("yt", 1); } catch (e) {} curtain.style.transition = "none"; curtain.classList.remove("out"); void curtain.offsetWidth; curtain.style.transition = ""; curtain.classList.add("in"); setTimeout(() => location.href = a.href, 900); }));
