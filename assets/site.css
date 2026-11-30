@@ -1231,3 +1231,27 @@ html[dir=rtl] .i-logo img,html[dir=rtl] .i-logo{transform:none!important;scale:1
 .island .lens{top:50%;height:38px;transform:translateY(-50%);border-radius:999px}
 .island nav a{line-height:1}
 @media (max-width:860px){.island .lens{height:34px}}
+/* ===== beauty pass ===== */
+/* solid glass: bar, chips, panels never melt into the background */
+.island,.island.glass{background:rgba(255,255,255,.86)!important;-webkit-backdrop-filter:blur(24px) saturate(1.8)!important;backdrop-filter:blur(24px) saturate(1.8)!important;
+  border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 1px 0 #fff inset,0 0 0 1px rgba(11,52,119,.06),0 18px 40px -18px rgba(11,52,119,.35)!important}
+.island nav a{color:rgba(2,2,2,.72)}
+.island .lens{background:#EEF2FC;box-shadow:inset 0 0 0 1px rgba(49,96,236,.12)}
+.feats li,.lv-btn{background:rgba(255,255,255,.88)}
+/* masked headline rise */
+.mk{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.mk>span{display:block;transform-origin:0 100%}
+html[dir=rtl] .mk>span{transform-origin:100% 100%}
+/* breathing room + one type scale */
+.cl-head,.work-top,.xp-head{margin-bottom:clamp(40px,5vw,72px)}
+.eyebrow{margin-bottom:14px}
+/* one colour grade for all media */
+.shot img,.ch-media img,.ch-media video,.film-clip video,.hx-real,.hx-film video{filter:saturate(1.05) contrast(1.03) sepia(.06)}
+/* liquid section joins: smoother curve */
+.lq::before{border-radius:0 0 55% 45% / 0 0 100% 100%;transition:none}
+/* film section: less clutter */
+.film-copy .eyebrow{opacity:.9}
+@media (prefers-reduced-motion:reduce){.mk>span{transform:none!important}}
+.clients.lq{--cap:#1E4FE0} .work.lq{--cap:#050505}
+/* signature blue liquid rim on every cap */
+.lq::before{box-shadow:0 3px 0 -1px rgba(49,96,236,.55),0 10px 24px -8px rgba(60,218,162,.35)}

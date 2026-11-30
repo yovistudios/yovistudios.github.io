@@ -44,7 +44,7 @@
   const dwellAt = (cfg) => window.ScrollTrigger && ScrollTrigger.create({ ...cfg,
     onEnter: s => { if (Math.abs(s.getVelocity()) < 4500) dwell(cfg.ms); } });
   if (OK && window.Lenis) {
-    lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+    lenis = new Lenis({ duration: 1.35, smoothWheel: true, wheelMultiplier: .9, easing: t => 1 - Math.pow(1 - t, 4) });
     lenis.on("scroll", ST.update);
     G.ticker.add(t => lenis.raf(t * 1000)); G.ticker.lagSmoothing(0);
   }
@@ -242,14 +242,28 @@
   /* logo wall: liquid stagger reveal */
   $$(".btn").forEach(b => b.addEventListener("pointerenter", ev => { const r = b.getBoundingClientRect(); b.style.setProperty("--bx", (ev.clientX - r.left) + "px"); b.style.setProperty("--by", (ev.clientY - r.top) + "px"); }));
   /* liquid section joins: the previous section's colour drips over the top edge and settles flat as you scroll in */
-  if (OK) $$(".story,.chapters,footer.ft").forEach(sec => {
+  if (OK) $$(".story,.clients,.chapters,.work,.contact,footer.ft").forEach(sec => {
     sec.classList.add("lq");
     G.fromTo(sec, { "--lq": 1 }, { "--lq": 0, ease: "none", scrollTrigger: { trigger: sec, start: "top 100%", end: "top 30%", scrub: .6 } });
   });
-  /* headings: words lift in with a soft skew */
-  if (OK) $$("h2:not(.reveal-lines)").forEach(h => {
-    if (h.closest(".hero,.ch-head,.lc-go")) return;
-    G.fromTo(h, { y: 40, skewY: 3, opacity: 0, filter: "blur(8px)" }, { y: 0, skewY: 0, opacity: 1, filter: "blur(0px)", duration: 1.2, ease: EASE, scrollTrigger: { trigger: h, start: "top 88%", once: true } });
+  /* headings: masked rise (same timing everywhere) */
+  if (OK) $$("h2:not(.reveal-lines), .ch-copy h3").forEach(h => {
+    if (h.closest(".hero,.lc-go")) return;
+    if (!h.querySelector(".mk")) h.innerHTML = '<span class="mk"><span>' + h.innerHTML + '</span></span>';
+    const inner = h.querySelector(".mk>span");
+    if (h.closest(".ch")) { G.set(inner, { yPercent: 0 }); return; }
+    G.fromTo(inner, { yPercent: 105, rotate: 2 }, { yPercent: 0, rotate: 0, duration: 1.25, ease: "expo.out", scrollTrigger: { trigger: h, start: "top 90%", once: true } });
+  });
+  /* parallax depth inside media windows */
+  if (OK) {
+    $$(".film-clip video").forEach(v => G.fromTo(v, { yPercent: -6, scale: 1.12 }, { yPercent: 6, scale: 1.12, ease: "none", scrollTrigger: { trigger: ".film", start: "top bottom", end: "bottom top", scrub: true } }));
+    if (innerWidth < 761) $$(".shot .rv img").forEach(i => G.fromTo(i, { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: i.parentElement, start: "top bottom", end: "bottom top", scrub: true } }));
+  }
+  /* magnetic buttons (desktop) */
+  if (OK && matchMedia("(hover:hover)").matches) $$(".btn, .lc-go").forEach(b => {
+    const qx = G.quickTo(b, "x", { duration: .6, ease: "elastic.out(1,.45)" }), qy = G.quickTo(b, "y", { duration: .6, ease: "elastic.out(1,.45)" });
+    b.addEventListener("pointermove", e => { const r = b.getBoundingClientRect(); qx((e.clientX - r.left - r.width / 2) * .25); qy((e.clientY - r.top - r.height / 2) * .35); });
+    b.addEventListener("pointerleave", () => { qx(0); qy(0); });
   });
   /* liquid: scroll tube + pointer light on glass */
   (() => {
