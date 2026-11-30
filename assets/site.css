@@ -1226,3 +1226,8 @@ footer.ft.lq{--cap:#0E2C86}
 html[dir=rtl] .i-logo img,html[dir=rtl] .i-logo{transform:none!important;scale:1!important}
 .i-logo img{transform:none!important}
 .top .logo{display:none}
+/* nav lens: pill that fits inside the bar */
+.island nav{align-items:center}
+.island .lens{top:50%;height:38px;transform:translateY(-50%);border-radius:999px}
+.island nav a{line-height:1}
+@media (max-width:860px){.island .lens{height:34px}}

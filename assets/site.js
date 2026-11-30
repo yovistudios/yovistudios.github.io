@@ -37,7 +37,7 @@
   addEventListener("touchmove", stopEv, { passive: false, capture: true });
   addEventListener("keydown", e => { if (dwelling && ["ArrowDown","PageDown","Space"," ","End"].includes(e.key)) e.preventDefault(); }, true);
   const dwell = (ms = 1700) => {
-    if (dwelling || performance.now() - dwellEnd < 500) return;
+    if (dwelling || performance.now() - dwellEnd < 500 || performance.now() < (window.__navLock || 0)) return;
     dwelling = true; lenis && lenis.stop();
     setTimeout(() => { dwelling = false; dwellEnd = performance.now(); lenis && lenis.start(); }, ms);
   };
@@ -60,7 +60,7 @@
     return { o, set, to: (s, dur = 1.2, ease = "power3.out") => G.to(o, { s, duration: dur, ease, onUpdate: set }), wave: (peak = 60, dur = 1.4) => G.timeline().to(o, { s: peak, duration: dur * .35, ease: "power2.in", onUpdate: set }).to(o, { s: 0, duration: dur * .65, ease: "power3.out", onUpdate: set }) };
   };
   let navLock = 0;
-  const goTo = h => { const el = $(h); if (!el) return; navLock = performance.now() + 2200; document.querySelector(".island")?.classList.remove("away"); lenis ? lenis.scrollTo(el, { offset: 0, duration: 1.6 }) : el.scrollIntoView({ behavior: "smooth" }); };
+  const goTo = h => { const el = $(h); if (!el) return; navLock = window.__navLock = performance.now() + 2400; document.querySelector(".island")?.classList.remove("away"); { const off = el.matches(".chapters,.hx,.xp,.film") ? 0 : -84; lenis ? lenis.scrollTo(el, { offset: off, duration: 1.6 }) : scrollTo({ top: el.getBoundingClientRect().top + scrollY + off, behavior: "smooth" }); } };
   $$('a[href^="#"]').forEach(a => a.addEventListener("click", ev => { const h = a.getAttribute("href"); if (h.length > 1 && $(h)) { ev.preventDefault(); goTo(h); closeSheet(); } }));
 
   /* ---------- loader → hero ---------- */
