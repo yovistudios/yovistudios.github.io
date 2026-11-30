@@ -149,16 +149,18 @@
       };
       const tick = () => { real.style.clipPath = wave(S.a, false, 4); film.style.clipPath = wave(S.f, true, 5); requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
-      window.__hxGo = d => G.to(S, { a: 1, duration: 2.6, ease: "power2.inOut", delay: d + .6 });
+      /* one idea, no scroll needed: sketch → render (liquid wipe) → the film rises in and plays */
+      const startFilm = () => { if (!vid) return; if (!vid.src) vid.src = vid.dataset.src;
+        vid.addEventListener("playing", () => G.to(S, { f: 1, duration: 1.8, ease: "power2.inOut" }), { once: true });
+        vid.play().catch(() => {}); };
+      window.__hxGo = d => G.to(S, { a: 1, duration: 2.4, ease: "power2.inOut", delay: d + .5, onComplete: () => G.delayedCall(1.4, startFilm) });
       if (window.__hxWant !== undefined) window.__hxGo(window.__hxWant);
-      G.fromTo(".hx-stage img", { scale: 1.08 }, { scale: 1, duration: 6, ease: "power2.out" });
-      const holdFilm = s => { const pp = holdFilm.last ?? 0; holdFilm.last = s.progress; if (s.direction > 0 && pp < .6 && s.progress >= .6 && s.progress < .85) dwell(2000); };
-      G.timeline({ scrollTrigger: { trigger: ".hx", start: "top top", end: "bottom bottom", scrub: .8,
-        onUpdate: s => { holdFilm(s); if (s.progress > .05) S.a = Math.max(S.a, 1); if (s.progress > .1 && vid && !vid.src) { vid.src = vid.dataset.src; vid.play().catch(() => {}); } } } })
-        .to(".hx-stage img", { scale: 1.12, duration: .5, ease: "none" }, 0)
-        .to(S, { f: 1, duration: .45, ease: "power1.inOut" }, .12)
-        .to(".hero-copy", { yPercent: -6, duration: .6, ease: "none" }, 0)
-        .to({}, { duration: .3 });
+      G.fromTo(".hx-stage", { scale: 1.06 }, { scale: 1, duration: 5, ease: "power2.out" });
+      /* scrolling away: the picture drifts slower than the page, the words lift and fade */
+      G.timeline({ scrollTrigger: { trigger: ".hx", start: "top top", end: "bottom top", scrub: true } })
+        .to(".hx-stage", { yPercent: 18, ease: "none" }, 0)
+        .to(".hero-copy", { yPercent: -18, opacity: 0, ease: "none" }, 0)
+        .to(".hx-cue", { opacity: 0, ease: "none", duration: .3 }, 0);
     })();
 
     /* story: words light up with scroll */

@@ -1311,3 +1311,11 @@ html[lang=ar] .hx .hero-copy h1{line-height:1.15}
 @keyframes cueL{to{top:100%}}
 @media (max-width:760px){.cue-line{height:32px}.hx .hero-copy h1{font-size:clamp(44px,12.5vw,64px)!important}}
 @media (prefers-reduced-motion:reduce){.hx-real{clip-path:none!important}.cue-line::after{animation:none}}
+/* ===== hero, simplified: one full screen, one idea ===== */
+.hx{height:100svh!important;min-height:560px}
+.hx .hero-pin{position:relative;height:100%!important}
+.hx-stage{will-change:transform}
+.hx .hx-cue .cue-t{display:none}
+.hx .hx-cue{bottom:18px}
+.hx .hero-p{max-width:40ch}
+@media (max-width:760px){.hx .hero-copy{padding-bottom:calc(64px + env(safe-area-inset-bottom))}}
