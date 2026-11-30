@@ -1255,3 +1255,23 @@ html[dir=rtl] .mk>span{transform-origin:100% 100%}
 .clients.lq{--cap:#1E4FE0} .work.lq{--cap:#050505}
 /* signature blue liquid rim on every cap */
 .lq::before{box-shadow:0 3px 0 -1px rgba(49,96,236,.55),0 10px 24px -8px rgba(60,218,162,.35)}
+/* ===== fluidity pass ===== */
+/* liquid language transition: blue wave rises, then lifts away on the new page */
+.curtain{transform:translateY(110%);border-radius:50% 50% 0 0/22vh 22vh 0 0;
+  background:radial-gradient(120% 60% at 50% 0%,#3CDAA2 0,rgba(60,218,162,0) 30%),linear-gradient(180deg,#3160EC,#0E2C86);
+  transition:transform .9s cubic-bezier(.76,0,.24,1),border-radius .9s cubic-bezier(.76,0,.24,1)}
+.curtain.in{transform:translateY(0);border-radius:0}
+html.tr .curtain{transform:translateY(0);border-radius:0;transition:none}
+.curtain.out{transform:translateY(-110%);border-radius:0 0 50% 50%/0 0 22vh 22vh}
+/* caps keep moving like a liquid surface */
+.lq::before{animation:wob 7s ease-in-out infinite alternate}
+@keyframes wob{0%{border-radius:0 0 55% 45%/0 0 100% 100%}50%{border-radius:0 0 42% 58%/0 0 85% 100%}100%{border-radius:0 0 60% 40%/0 0 100% 80%}}
+/* a third, mint blob for depth */
+.blobs::after{content:"";position:absolute;width:34vw;height:34vw;top:42vh;inset-inline-start:38vw;border-radius:42% 58% 63% 37%/45% 40% 60% 55%;
+  background:radial-gradient(circle at 40% 40%,#b9f5df,#3CDAA2);filter:blur(80px);opacity:.18;animation:morph 21s ease-in-out infinite}
+.shot,.ch-media,.film-clip{will-change:transform}
+/* buttons: liquid fill follows the pointer */
+.btn{overflow:hidden;isolation:isolate}
+@media (prefers-reduced-motion:reduce){.lq::before,.blobs::after{animation:none}}
+.curtain::after{content:"";position:absolute;left:50%;top:50%;width:120px;height:40px;margin:-20px 0 0 -60px;background:url(youi-mint.svg) center/contain no-repeat;opacity:0;transition:opacity .4s .3s}
+.curtain.in::after,html.tr .curtain::after{opacity:1}

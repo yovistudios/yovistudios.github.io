@@ -85,8 +85,10 @@
 
   /* ---------- language curtain ---------- */
   const curtain = $(".curtain");
-  $$("a[data-tr]").forEach(a => a.addEventListener("click", ev => { if (RM || ev.metaKey || ev.ctrlKey) return; ev.preventDefault(); curtain.classList.add("in"); setTimeout(() => location.href = a.href, 650); }));
-  addEventListener("pageshow", () => curtain.classList.remove("in"));
+  $$("a[data-tr]").forEach(a => a.addEventListener("click", ev => { if (RM || ev.metaKey || ev.ctrlKey) return; ev.preventDefault(); try { sessionStorage.setItem("yt", 1); } catch (e) {} curtain.style.transition = "none"; curtain.classList.remove("out"); void curtain.offsetWidth; curtain.style.transition = ""; curtain.classList.add("in"); setTimeout(() => location.href = a.href, 900); }));
+  /* arriving from a language switch: the liquid lifts away */
+  if (document.documentElement.classList.contains("tr")) requestAnimationFrame(() => setTimeout(() => { document.documentElement.classList.remove("tr"); curtain.classList.add("out"); }, 120));
+  addEventListener("pageshow", ev => { if (ev.persisted) { curtain.style.transition = "none"; curtain.classList.remove("in", "out"); void curtain.offsetWidth; curtain.style.transition = ""; } });
 
   /* ---------- island nav ---------- */
   const island = $(".island"), lens = $(".island .lens"), links = $$(".island nav a"), menuB = $(".island .menu"), sheet = $(".sheet");
@@ -259,6 +261,23 @@
     $$(".film-clip video").forEach(v => G.fromTo(v, { yPercent: -6, scale: 1.12 }, { yPercent: 6, scale: 1.12, ease: "none", scrollTrigger: { trigger: ".film", start: "top bottom", end: "bottom top", scrub: true } }));
     if (innerWidth < 761) $$(".shot .rv img").forEach(i => G.fromTo(i, { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: i.parentElement, start: "top bottom", end: "bottom top", scrub: true } }));
   }
+  /* fluid: media stretches with scroll speed, then settles like liquid */
+  if (OK && lenis) {
+    const desk = innerWidth > 760;
+    const shots = $$(desk ? ".shot" : ".shot, .ch-media, .film-clip");
+    const setS = shots.map(el => G.quickTo(el, desk ? "skewX" : "skewY", { duration: .8, ease: "power3.out" }));
+    const blobs = $$(".blobs i").map(el => G.quickTo(el, "scaleY", { duration: 1.2, ease: "power3.out" }));
+    lenis.on("scroll", e => {
+      const v = G.utils.clamp(-1, 1, (e.velocity || 0) / 40);
+      setS.forEach(f => f(v * (desk ? -5 : 2.2)));
+      blobs.forEach(f => f(1 + Math.abs(v) * .35));
+    });
+  }
+  /* body copy: soft liquid rise */
+  if (OK) $$(".lead, .xp-head p, .ch-copy p, .work-top p, .film-copy p, .contact .wrap > p, .feats li").forEach((el, k) => {
+    if (el.closest(".hero")) return;
+    G.fromTo(el, { y: 26, opacity: 0, filter: "blur(6px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 1.1, delay: el.matches(".feats li") ? (k % 4) * .08 : .12, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 92%", once: true } });
+  });
   /* magnetic buttons (desktop) */
   if (OK && matchMedia("(hover:hover)").matches) $$(".btn, .lc-go").forEach(b => {
     const qx = G.quickTo(b, "x", { duration: .6, ease: "elastic.out(1,.45)" }), qy = G.quickTo(b, "y", { duration: .6, ease: "elastic.out(1,.45)" });
