@@ -67,6 +67,7 @@
   let seen = false; try { seen = sessionStorage.getItem("yovi-l") === "1"; } catch (e) {}
   const loader = $(".loader");
   const heroIn = (d = 0) => {
+    window.__hxGo ? window.__hxGo(d) : (window.__hxWant = d);
     if (!OK) { $$(".ln>span,.wd>span").forEach(s => s.style.transform = "none"); $$(".fade").forEach(f => { f.style.opacity = 1; f.style.transform = "none"; }); return; }
     G.to(".hero .ln>span", { y: 0, duration: 1.4, ease: EASE, stagger: .1, delay: d });
     G.to(".hero .fade", { opacity: 1, y: 0, duration: 1.2, ease: EASE, delay: d + .35 });
@@ -130,40 +131,34 @@
     /* client wall: tiles rise in, counter counts up */
 
     const cnt0 = $(".cl-count b"); if (cnt0) { const o = { v: 0 }; G.to(o, { v: +cnt0.dataset.count, duration: 1.6, ease: "power2.out", onUpdate: () => cnt0.textContent = Math.round(o.v), scrollTrigger: { trigger: cnt0, start: "top 85%" } }); }
-    /* hero: film zooms and headline lifts away as you scroll */
-    /* hero: drawing → 3D visual → film. A glass lens shows the real render under the sketch,
-       follows the pointer (drifts on touch), then floods the frame on scroll. */
+    /* hero (simple): sketch → render wipes in once on load with a liquid edge;
+       scrolling floods the frame with the film from below, then the film holds. */
     (() => {
       const st = $(".hx-stage"); if (!st) return;
-      const steps = $$(".hx-steps li"), vid = $(".hx-film video");
-      const L = { x: 62, y: 46, r: 0 }, T = { x: 62, y: 46 }; let base = 15, p = 0, t0 = performance.now();
-      const fine = matchMedia("(hover:hover)").matches;
-      if (fine) st.closest(".hero").addEventListener("pointermove", ev => { const r = st.getBoundingClientRect(); T.x = (ev.clientX - r.left) / r.width * 100; T.y = (ev.clientY - r.top) / r.height * 100; });
-      G.to(L, { r: 1, duration: 1.6, ease: "expo.out", delay: 1.2 });
-      const apply = () => {
-        const tt = (performance.now() - t0) / 1000;
-        if (!fine) { T.x = 55 + Math.sin(tt * .5) * 18; T.y = 48 + Math.sin(tt * .8) * 14; }
-        L.x += (T.x - L.x) * .08; L.y += (T.y - L.y) * .08;
-        const grow = G.utils.clamp(0, 1, p / .38), rad = (base + grow * 140) * L.r;      /* in vmax */
-        const cx = L.x + (50 - L.x) * grow, cy = L.y + (50 - L.y) * grow;
-        st.style.setProperty("--lx", cx + "%"); st.style.setProperty("--ly", cy + "%"); st.style.setProperty("--lr", rad + "vmax");
-        requestAnimationFrame(apply);
+      const real = $(".hx-real"), film = $(".hx-film"), vid = $(".hx-film video"), rtl = document.documentElement.dir === "rtl";
+      const S = { a: 0, f: 0 }; let t0 = performance.now();
+      const wave = (prog, vertical, amp) => {
+        const tt = (performance.now() - t0) / 1000, pts = [], N = 18, e = prog * (100 + amp * 2) - amp;
+        if (prog <= 0) return "inset(0 0 100% 0)"; if (prog >= 1) return "inset(0 0 0 0)";
+        if (!vertical) {
+          for (let i = 0; i <= N; i++) { const y = i / N * 100, x = e + Math.sin(i * .7 + tt * 2.2) * amp; pts.push(`${rtl ? 100 - x : x}% ${y}%`); }
+          return `polygon(${rtl ? "100% 0%," : "0% 0%,"} ${pts.join(",")}, ${rtl ? "100% 100%" : "0% 100%"})`;
+        }
+        for (let i = 0; i <= N; i++) { const x = i / N * 100, y = 100 - e + Math.sin(i * .6 + tt * 2) * amp; pts.push(`${x}% ${y}%`); }
+        return `polygon(0% 100%, ${pts.join(",")}, 100% 100%)`;
       };
-      requestAnimationFrame(apply);
-      const holdFilm = s => {
-        const pp = holdFilm.last ?? 0; holdFilm.last = s.progress;
-        if (s.direction > 0 && pp < .74 && s.progress >= .74 && s.progress < .9) dwell(2000);
-      };
-      const tl = G.timeline({ scrollTrigger: { trigger: ".hx", start: "top top", end: "bottom bottom", scrub: .8,
-        onUpdate: s => { p = s.progress; st.closest(".hx").classList.toggle("lit", p > .6); holdFilm(s); const k = p < .3 ? 0 : p < .62 ? 1 : 2; steps.forEach((li, i) => li.classList.toggle("on", i === k));
-          if (p > .35 && vid && !vid.src) { vid.src = vid.dataset.src; vid.play().catch(() => {}); } } } });
-      tl.to(".hx-lens", { opacity: 0, duration: .25 }, .2)
-        .to([".hx-sketch", ".hx-real"], { scale: 1.55, duration: .35, ease: "power1.inOut" }, .3)
-        .fromTo(".hx-film", { "--fr": "0vmax" }, { "--fr": "150vmax", duration: .3, ease: "power2.in" }, .58)
-        .to(".hx-veil", { opacity: 1, duration: .2 }, .62)
-        .to(".hero-copy", { "--ink": 1, duration: .1 }, .6)
-        .to({}, { duration: .12 });
-      steps[0] && steps[0].classList.add("on");
+      const tick = () => { real.style.clipPath = wave(S.a, false, 4); film.style.clipPath = wave(S.f, true, 5); requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+      window.__hxGo = d => G.to(S, { a: 1, duration: 2.6, ease: "power2.inOut", delay: d + .6 });
+      if (window.__hxWant !== undefined) window.__hxGo(window.__hxWant);
+      G.fromTo(".hx-stage img", { scale: 1.08 }, { scale: 1, duration: 6, ease: "power2.out" });
+      const holdFilm = s => { const pp = holdFilm.last ?? 0; holdFilm.last = s.progress; if (s.direction > 0 && pp < .6 && s.progress >= .6 && s.progress < .85) dwell(2000); };
+      G.timeline({ scrollTrigger: { trigger: ".hx", start: "top top", end: "bottom bottom", scrub: .8,
+        onUpdate: s => { holdFilm(s); if (s.progress > .05) S.a = Math.max(S.a, 1); if (s.progress > .1 && vid && !vid.src) { vid.src = vid.dataset.src; vid.play().catch(() => {}); } } } })
+        .to(".hx-stage img", { scale: 1.12, duration: .5, ease: "none" }, 0)
+        .to(S, { f: 1, duration: .45, ease: "power1.inOut" }, .12)
+        .to(".hero-copy", { yPercent: -6, duration: .6, ease: "none" }, 0)
+        .to({}, { duration: .3 });
     })();
 
     /* story: words light up with scroll */

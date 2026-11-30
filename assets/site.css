@@ -1286,3 +1286,28 @@ html[lang=ar] .eyebrow{font:500 15px/1.2 var(--f)}
 html[lang=ar] .btn,html[lang=ar] .island nav a,html[lang=ar] .sheet a{font-family:var(--f);font-weight:500}
 html[lang=ar] .cue-t,html[lang=ar] .ft-contact a span,html[lang=ar] .lw-count .cl-count span{font-family:var(--f)}
 html[lang=ar] label .lt{font-weight:500}
+/* ===== simple hero ===== */
+.hx{height:240svh!important}
+@media (max-width:760px){.hx{height:220svh!important}}
+.hx .hero-pin{background:#0B1A3A}
+.hx .hero-pin::before{opacity:1!important;height:62%;background:linear-gradient(0deg,rgba(4,10,28,.82) 0%,rgba(4,10,28,.45) 45%,rgba(4,10,28,0) 100%)!important}
+.hx .hero-pin::after{content:"";position:absolute;inset:0 0 auto 0;height:22%;z-index:1;background:linear-gradient(180deg,rgba(4,10,28,.35),transparent);pointer-events:none}
+.hx-real,.hx-film{clip-path:inset(0 0 100% 0)}
+.hx-film{background:transparent}
+.hx-sketch{opacity:1;filter:saturate(.2) contrast(1.05)}
+.hx-veil,.hx-lens,.hx-steps{display:none!important}
+.hx .hero-copy{color:#fff!important}
+.hx .hero-copy h1{font-size:clamp(48px,7.4vw,132px)!important;line-height:.95}
+html[lang=ar] .hx .hero-copy h1{line-height:1.15}
+.hx .hero-copy h1 .ln:nth-child(2){padding-inline-start:0}
+.hx .hero-copy .pop,.hx.lit .hero-copy .pop{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--mint)!important}
+.hx .hero-p{opacity:.85;max-width:44ch}
+.hx .hero-copy .btn{background:#fff;color:var(--black)}
+/* scroll hint: thin line */
+.hx-cue{display:flex;flex-direction:column;align-items:center;gap:10px}
+.hx .hx-cue .cue-t{color:rgba(255,255,255,.75)!important;text-shadow:none}
+.cue-line{width:1px;height:44px;background:rgba(255,255,255,.25);position:relative;overflow:hidden}
+.cue-line::after{content:"";position:absolute;left:0;right:0;top:-40%;height:40%;background:linear-gradient(180deg,transparent,#3CDAA2);animation:cueL 2.2s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes cueL{to{top:100%}}
+@media (max-width:760px){.cue-line{height:32px}.hx .hero-copy h1{font-size:clamp(44px,12.5vw,64px)!important}}
+@media (prefers-reduced-motion:reduce){.hx-real{clip-path:none!important}.cue-line::after{animation:none}}
