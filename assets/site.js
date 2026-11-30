@@ -174,14 +174,13 @@
     if (sw.length) ST.create({ trigger: ".story", start: "top top", end: "bottom bottom", scrub: true, onUpdate: s => { const n = Math.round(s.progress * 1.15 * sw.length); sw.forEach((w, i) => w.classList.toggle("on", i < n)); } });
     G.fromTo(".story-bg img", { scale: 1.3 }, { scale: 1.05, ease: "none", scrollTrigger: { trigger: ".story", start: "top bottom", end: "bottom top", scrub: true } });
 
-    /* services: three cards stack on scroll — each new one glides over the last, which settles back and dims */
-    const cards = $$(".sc");
-    cards.forEach((c, i) => {
-      const inn = $(".sc-in", c), med = $(".sc-media > *", c), copy = $(".sc-copy", c);
-      G.fromTo(med, { scale: 1.14 }, { scale: 1, ease: "none", scrollTrigger: { trigger: c, start: "top bottom", end: "top 15%", scrub: true } });
-      G.fromTo(copy.children, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .9, ease: "expo.out", stagger: .07, scrollTrigger: { trigger: c, start: "top 55%", once: true } });
-      const nx = cards[i + 1];
-      if (nx) G.to(inn, { scale: .94, filter: "brightness(.72)", ease: "none", scrollTrigger: { trigger: nx, start: "top bottom", end: "top 20%", scrub: true } });
+    /* services: each one opens in place — the frame widens from a soft window as it scrolls in, the words rise after it */
+    $$(".sc").forEach(c => {
+      const fr = $(".sc-media", c), med = $(".sc-media > *", c), copy = $(".sc-copy", c);
+      const st = { trigger: c, start: "top 92%", end: "top 35%", scrub: .6 };
+      G.fromTo(fr, { clipPath: "inset(10% 14% 10% 14% round 28px)" }, { clipPath: "inset(0% 0% 0% 0% round 22px)", ease: "none", scrollTrigger: st });
+      G.fromTo(med, { scale: 1.18 }, { scale: 1, ease: "none", scrollTrigger: st });
+      G.fromTo(copy.children, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: .9, ease: "expo.out", stagger: .07, scrollTrigger: { trigger: c, start: "top 60%", once: true } });
     });
     /* platform: device untilts, callouts float in */
     const dtl = G.timeline({ scrollTrigger: { trigger: ".xp", start: "top top", end: "bottom bottom", scrub: 1 } });

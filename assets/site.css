@@ -1608,3 +1608,25 @@ html[dir=rtl] .cf-bar i{transform-origin:right}
 @media (max-width:760px){.cf-pin{justify-content:center}.cf-stage{flex:0 0 auto;height:54svh}}
 @media (min-width:761px){.cf-foot{max-width:1680px}}
 @media (max-width:760px){.cf-stage{height:42svh}.cf-pin .work-top{margin-bottom:28px!important}.cf-foot{padding-top:26px}}
+/* ===== services: open-in-place rows (replaces stacking) ===== */
+.sc{position:relative!important;top:auto!important;margin:0 0 clamp(56px,8vw,120px)!important}
+.sc:last-child{margin-bottom:0!important}
+.sc-in{height:auto!important;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;background:none!important;box-shadow:none!important;overflow:visible!important;border-radius:0!important;filter:none!important;transform:none!important}
+.sc-in::after{display:none!important}
+.sc:nth-child(even) .sc-media{order:2}
+.sc-media{position:relative!important;inset:auto!important;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#0B1A3A;box-shadow:0 40px 80px -40px rgba(0,0,0,.8)}
+.sc-media>*{position:absolute;inset:0}
+.sc-copy{position:static!important;padding:0!important;display:flex!important;flex-direction:column;gap:14px;align-items:flex-start}
+.sc-n{font:12px var(--mono);color:var(--mint)}
+.sc-copy h3{font-size:clamp(32px,3.6vw,64px)!important}
+.sc-copy p{max-width:44ch}
+.sc-copy ul{margin-top:4px}
+html[dir=rtl] .sc-n{justify-self:auto}
+@media (max-width:760px){
+.sc{margin-bottom:56px!important}
+.sc-in{grid-template-columns:1fr;gap:18px}
+.sc:nth-child(even) .sc-media{order:0}
+.sc-media{border-radius:16px}
+.sc-copy{gap:10px}
+.sc-copy h3{font-size:30px!important}
+}
