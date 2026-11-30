@@ -199,13 +199,13 @@
     });
     dtl
        .fromTo(".xp-head", { y: 0 }, { y: -16, duration: .6 }, .5)
-       .fromTo(".phone", { y: 80, opacity: 0, rotate: 6 }, { y: 0, opacity: 1, rotate: 0, duration: .6 }, .3)
+
        .fromTo(".feats li", { opacity: 0, y: 16, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: .3, stagger: .08 }, .6);
 
     /* work: pinned horizontal track */
     const track = $(".track"), bar = $(".work-bar i"), cnt = $(".work .cnt"), n = $$(".shot").length;
     const dist = () => Math.max(0, track.scrollWidth - innerWidth);
-    const MOB = innerWidth < 761;
+    const MOB = true; /* gallery is now a rotating carousel at every size */
     const trackTw = MOB ? null : G.to(track, { x: () => (RTL ? 1 : -1) * dist(), ease: "none", scrollTrigger: { trigger: ".work", start: "top top", end: () => "+=" + dist(), pin: ".work-pin", scrub: 1, invalidateOnRefresh: true,
       onUpdate: s => { bar.style.transform = `scaleX(${s.progress})`; tilt(); } } });
     function tilt() { if (MOB) return; const W = innerWidth; $$(".shot").forEach(el => { const r = el.getBoundingClientRect(), d = G.utils.clamp(-1.4, 1.4, ((r.left + r.width / 2) - W / 2) / (W / 2));
@@ -277,7 +277,7 @@
   /* fluid: media stretches with scroll speed, then settles like liquid */
   if (OK && lenis) {
     const desk = innerWidth > 760;
-    const shots = $$(desk ? ".shot" : ".ch-media, .film-clip");
+    const shots = $$(desk ? ".ch-media-x" : ".ch-media, .film-clip");
     const setS = shots.map(el => G.quickTo(el, desk ? "skewX" : "skewY", { duration: .8, ease: "power3.out" }));
     const blobs = $$(".blobs i").map(el => G.quickTo(el, "scaleY", { duration: 1.2, ease: "power3.out" }));
     lenis.on("scroll", e => {
@@ -431,39 +431,47 @@
   /* WhatsApp button steps aside while the form is on screen */
   (() => { const w = $(".wa"), f = $(".contact form") || $(".contact"); if (!w || !f) return;
     new IntersectionObserver(es => es.forEach(en => w.classList.toggle("tuck", en.isIntersecting)), { threshold: .05 }).observe(f); })();
-  /* mobile gallery: pinned 3D carousel — the page holds until every render has been seen */
-  if (innerWidth < 761 && OK) {
-    const pin = $(".work-pin"), sh = $$(".shot"), nb = $(".g-n b"), gb = $(".g-bar i"), hint = $(".g-hint"), N = sh.length;
-    if (pin && N) {
-      document.documentElement.classList.add("cf");
-      const S = { p: 0 }; let last = -1;
-      const draw = () => {
-        const p = S.p, dir = RTL ? -1 : 1;
-        sh.forEach((s, i) => {
-          const d = i - p, a = Math.abs(d);
-          if (a > 3.2) { if (s.style.visibility !== "hidden") s.style.visibility = "hidden"; return; }
-          if (s.style.visibility) s.style.visibility = "";
-          s.style.setProperty("transform", `translate(-50%,-50%) translateX(${dir * (G.utils.clamp(-1, 1, d) * 46 + (d - G.utils.clamp(-1, 1, d)) * 14)}vw) translateZ(${-Math.min(a, 3) * 220}px) rotateY(${-dir * G.utils.clamp(-1, 1, d) * 55}deg)`, "important");
-          s.style.setProperty("opacity", a > 3.2 ? 0 : (1 - Math.min(a, 3) * .22).toFixed(3), "important");
-          s.style.zIndex = 100 - Math.round(a * 10);
-          s.classList.toggle("on", a < .5);
-        });
-        const k = Math.round(p); if (k !== last) { last = k; nb.textContent = String(k + 1).padStart(2, "0"); }
-        gb.style.transform = `scaleX(${(p + 1) / N})`;
-        if (p > .2 && hint) hint.classList.add("off");
-      };
-      draw();
-      let cfST; const tw = G.to(S, { p: N - 1, ease: "none", onUpdate: draw,
-        scrollTrigger: { trigger: ".work", start: "top top", end: () => "+=" + (N - 1) * innerHeight * .28, pin: pin, scrub: .4, anticipatePin: 1, invalidateOnRefresh: true,
-          snap: { snapTo: 1 / (N - 1), duration: { min: .15, max: .35 }, delay: .02, ease: "power2.out" } } });
-      cfST = tw.scrollTrigger;
-      const go = k => { k = G.utils.clamp(0, N - 1, k); const y = cfST.start + (cfST.end - cfST.start) * k / (N - 1); lenis ? lenis.scrollTo(y, { duration: .5 }) : scrollTo({ top: y, behavior: "smooth" }); };
-      let tx = 0, ty = 0; const trk = $(".track");
-      trk.addEventListener("touchstart", e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
-      trk.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
-        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) go(Math.round(S.p) + (((dx < 0) !== RTL) ? 1 : -1)); }, { passive: true });
-    }
-  }
+  /* render gallery: auto-rotating 3D carousel — each render pauses front and centre, flat to the viewer */
+  (() => {
+    const tr = $(".track"), sh = $$(".shot"), nb = $(".g-n b"), gb = $(".g-bar i"), N = sh.length;
+    if (!tr || !N) return;
+    document.documentElement.classList.add("cf");
+    const S = { p: 0 }, dir = RTL ? -1 : 1, desk = innerWidth > 760, gap = desk ? 34 : 46, depth = desk ? 260 : 220;
+    const ring = i => { let d = (i - S.p) % N; if (d > N / 2) d -= N; if (d < -N / 2) d += N; return d; };
+    const draw = () => {
+      sh.forEach((s, i) => {
+        const d = ring(i), a = Math.abs(d);
+        if (a > 3.2) { if (s.style.visibility !== "hidden") s.style.visibility = "hidden"; return; }
+        if (s.style.visibility) s.style.visibility = "";
+        const c = G.utils.clamp(-1, 1, d);
+        s.style.setProperty("transform", `translate(-50%,-50%) translateX(${dir * (c * gap + (d - c) * 12)}vw) translateZ(${-Math.min(a, 3) * depth}px) rotateY(${-dir * c * 50}deg)`, "important");
+        s.style.setProperty("opacity", (1 - Math.min(a, 3) * .22).toFixed(3), "important");
+        s.style.zIndex = 100 - Math.round(a * 10);
+        s.classList.toggle("on", a < .5);
+      });
+      const k = ((Math.round(S.p) % N) + N) % N;
+      nb.textContent = String(k + 1).padStart(2, "0"); gb.style.transform = `scaleX(${(k + 1) / N})`;
+    };
+    draw();
+    let tw, timer, inView = false, hold = 0;
+    const go = k => { tw && tw.kill(); tw = G.to(S, { p: k, duration: 1.3, ease: "power3.inOut", onUpdate: draw }); };
+    const next = () => go(Math.round(S.p) + 1), prev = () => go(Math.round(S.p) - 1);
+    const loop = () => { clearTimeout(timer); timer = setTimeout(() => { if (inView && performance.now() > hold && !document.hidden) next(); loop(); }, 3800); };
+    const pause = (ms = 7000) => { hold = performance.now() + ms; };
+    new IntersectionObserver(es => es.forEach(en => { inView = en.isIntersecting; }), { threshold: .35 }).observe(tr);
+    loop();
+    /* tap a side render to bring it forward; tap the front one to open it full screen */
+    sh.forEach((s, i) => s.addEventListener("click", ev => { if (s.classList.contains("on")) return; ev.preventDefault(); ev.stopPropagation(); pause(); const d = ring(i); go(Math.round(S.p + d)); }, true));
+    /* swipe */
+    let tx = 0, ty = 0;
+    tr.addEventListener("touchstart", e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; pause(); }, { passive: true });
+    tr.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) (((dx < 0) !== RTL) ? next : prev)(); }, { passive: true });
+    tr.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") pause(1e9); });
+    tr.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") pause(1500); });
+    $(".g-prev")?.addEventListener("click", () => { pause(); prev(); });
+    $(".g-next")?.addEventListener("click", () => { pause(); next(); });
+  })();
   if (rd && rd.showModal) { const v = $("video", rd); $$("[data-reel]").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); v.src = a.getAttribute("href"); rd.showModal(); lenis && lenis.stop(); v.play().catch(() => {}); })); wire(rd, () => { v.pause(); rd.open && rd.close(); }); }
 
   /* ---------- enquiry form → WhatsApp / email ---------- */

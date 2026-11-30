@@ -1407,3 +1407,41 @@ html[dir=rtl] .laptop .phone{transform:translateZ(80px) rotateY(14deg)!important
 @media (max-width:760px){.laptop .phone{height:66%!important;inset-inline-end:2%;bottom:-12%}
 .laptop .live-cover .lc-go{padding:7px 12px!important;font-size:12px!important;bottom:6%;inset-inline-start:4%;inset-inline-end:auto}
 .laptop{margin-bottom:34px}}
+/* laptop: clean composition */
+.laptop{width:min(920px,64vw);--lw:min(920px,64vw)}
+.laptop .base{width:112%;margin-left:-6%}
+.laptop .phone{inset-inline-end:-13%!important;bottom:4%!important;height:64%!important}
+.laptop .live-cover .lc-go,.laptop .live-cover.open .lc-go{bottom:4%!important;inset-inline-end:3%!important;inset-inline-start:auto!important;padding:8px 14px!important;font-size:13px!important;gap:8px!important}
+@media (max-width:760px){
+.laptop{width:78vw;--lw:78vw;margin:0 auto 26px}
+.laptop .base{height:10px;width:110%;margin-left:-5%}
+.laptop .phone{display:none!important}
+.laptop .live-cover .lc-go,.laptop .live-cover.open .lc-go{padding:5px 10px!important;font-size:11px!important;gap:6px!important;bottom:5%!important;inset-inline-end:4%!important}
+.laptop .device .cam{width:4px;height:4px;margin-left:-2px}
+}
+@media (min-width:761px){.laptop{width:min(860px,56vw,calc((100svh - 200px) * 1.5));--lw:min(860px,56vw,calc((100svh - 200px) * 1.5))}}
+@media (min-width:761px){.laptop .phone{opacity:1!important;z-index:6!important;inset-inline-end:-11%!important;bottom:-3%!important;height:58%!important;box-shadow:0 40px 60px -30px rgba(11,52,119,.55)}
+.xp-pin{gap:18px!important}.xp-head{margin-bottom:10px}}
+/* ===== auto-rotating 3D render carousel (all sizes) ===== */
+html.cf .work-pin{height:auto!important;min-height:0!important;padding:clamp(80px,9vw,130px) 0 clamp(50px,6vw,90px)!important;justify-content:flex-start!important;gap:clamp(18px,2.4vw,34px)!important;overflow:hidden!important;position:relative!important}
+html.cf .track{display:block!important;position:relative!important;height:clamp(300px,62vh,640px)!important;width:100%!important;padding:0!important;overflow:visible!important;
+  perspective:1400px;transform-style:preserve-3d;transform:none!important;transition:none!important}
+html.cf .shot,html.cf .shot:nth-child(n){position:absolute!important;left:50%!important;top:50%!important;width:auto!important;flex:none!important;margin:0!important;padding:0!important;
+  transition:none!important;will-change:transform,opacity;backface-visibility:hidden;cursor:pointer}
+html.cf .shot a,html.cf .shot:nth-child(n) a{width:auto!important;height:auto!important;display:block;clip-path:none!important;border-radius:20px}
+html.cf .shot img{width:auto!important;height:auto!important;max-width:58vw!important;max-height:54vh!important;display:block;transform:none!important;scale:1!important}
+html.cf .shot figcaption{opacity:0;transition:opacity .4s;justify-content:center;gap:12px}
+html.cf .shot.on figcaption{opacity:1}
+html.cf .shot a{box-shadow:0 30px 50px -24px rgba(11,52,119,.45)}
+html.cf .shot a::after{display:none}
+.g-ui{display:flex!important;align-items:center;gap:14px;width:100%;max-width:760px;margin:0 auto!important;padding:0 var(--pad);box-sizing:border-box;font:12px var(--mono);color:rgba(2,2,2,.55)}
+.g-n b{color:var(--black);font-weight:400}
+.g-bar{flex:1;display:block;height:2px;border-radius:2px;background:rgba(49,96,236,.15);overflow:hidden}
+.g-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--mint));transform:scaleX(0);transform-origin:left;transition:transform .9s cubic-bezier(.65,0,.35,1)}
+html[dir=rtl] .g-bar i{transform-origin:right}
+.g-prev,.g-next{width:42px;height:42px;border-radius:50%;border:1px solid rgba(49,96,236,.2);background:rgba(255,255,255,.85);color:var(--blue);font-size:16px;cursor:pointer;transition:background .3s,color .3s}
+.g-prev:hover,.g-next:hover{background:var(--blue);color:#fff}
+.work-bar{display:none!important}
+@media (max-width:760px){html.cf .track{height:min(52svh,420px)!important}html.cf .shot img{max-width:80vw!important;max-height:44svh!important}.g-ui{padding:0 7vw}.g-prev,.g-next{width:36px;height:36px}}
+@media (max-width:760px){html.cf .track{height:min(44svh,370px)!important}html.cf .shot img{max-height:38svh!important}}
+.laptop .live-cover .lc-go,.laptop .live-cover.open .lc-go{inset-inline-end:auto!important;inset-inline-start:3%!important}
