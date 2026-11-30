@@ -232,16 +232,26 @@
   /* clients: two kinetic marquee rows; scroll speed pushes them, hover slows */
   (() => {
     const rows = $$(".mrow"); if (!rows.length) return;
-    let boost = 0, lastY = scrollY;
     
-    rows.forEach(r => { r.x = 0; r.slow = 1; r.addEventListener("pointerenter", () => r.slow = .15); r.addEventListener("pointerleave", () => r.slow = 1); });
+    const HOV = matchMedia("(hover:hover)").matches;
+    rows.forEach(r => { r.x = 0; r.slow = 1; r.tiles = [...r.firstElementChild.children];
+      if (HOV) { r.addEventListener("pointerenter", () => r.slow = .2); r.addEventListener("pointerleave", () => r.slow = 1); } });
     G.ticker.add((t, dt) => {
-      boost *= .92;
+      const step = Math.min(dt, 50) * .05, W = innerWidth, cx = W / 2;
       rows.forEach(r => {
         const tr = r.firstElementChild, w = tr.scrollWidth / 3, dir = +r.dataset.dir * (RTL ? -1 : 1);
-        r.x -= dir * (.045 * dt * r.slow + Math.abs(boost) * (innerWidth < 760 ? .25 : .9) * r.slow);
+        r.x -= dir * step * r.slow;
         if (r.x <= -w) r.x += w; if (r.x > 0) r.x -= w;
-        tr.style.transform = `translate3d(${r.x}px,0,0)`;
+        tr.style.transform = `translate3d(${r.x.toFixed(2)}px,0,0)`;
+        const base = tr.getBoundingClientRect().left;
+        r.tiles.forEach(el => {
+          const c = base + el.offsetLeft + el.offsetWidth / 2;
+          const d = G.utils.clamp(-1.2, 1.2, (c - cx) / (W * .55));
+          if (Math.abs(d) >= 1.2) { el.style.visibility = "hidden"; return; }
+          el.style.visibility = "";
+          el.style.transform = `perspective(900px) translateZ(${(-Math.abs(d) * 140).toFixed(1)}px) rotateY(${(d * -32).toFixed(2)}deg) scale(${(1 - Math.abs(d) * .12).toFixed(3)})`;
+          el.style.opacity = (1 - Math.max(0, Math.abs(d) - .6) * 1.4).toFixed(2);
+        });
       });
     });
     if (OK) G.from(".cl-stage .mrow", { opacity: 0, y: 24, duration: 1, ease: "power2.out", stagger: .12, scrollTrigger: { trigger: ".cl-stage", start: "top 85%", once: true } });
@@ -336,9 +346,11 @@
       if (d._honey) return;
       m.disabled = true; lbl.textContent = AR ? "جارٍ الإرسال…" : "Sending…";
       try {
-        const r = await fetch("https://formsubmit.co/ajax/hello@yovistudios.com", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+        const ac = new AbortController(), to = setTimeout(() => ac.abort(), 8000);
+        const r = await fetch("https://formsubmit.co/ajax/hello@yovistudios.com", { signal: ac.signal, method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify({ _subject: (AR ? "استفسار من الموقع — " : "Website enquiry — ") + clean(d.name), _template: "table", _captcha: "false",
             name: clean(d.name), company: clean(d.company), role: clean(d.role), mobile: clean(d.phone), email: clean(d.email), interested_in: clean(d.service), message: clean(d.message), page: location.href }) });
+        clearTimeout(to);
         const res = await r.json().catch(() => ({}));
         if (!r.ok || String(res.success) !== "true") { console.warn("FormSubmit:", res.message || r.status); throw 0; }
         form.reset(); err.style.color = "var(--mint)"; err.textContent = AR ? "تم الإرسال. سنعود إليك خلال يوم عمل." : "Sent. We'll get back to you within one working day.";
