@@ -424,7 +424,8 @@
         if (a > 4) { it.style.visibility = "hidden"; return; } it.style.visibility = "";
         const s = 1 + (g.s - 1) * (c * c * (3 - 2 * c));
         const step = SH * 1.55 + 14, xx = Math.sign(d) * (c * (W / 2 + 18 + step / 2) + Math.max(a - 1, 0) * step);
-        it.style.transform = `translateX(${dir * xx}px) scale(${s})`;
+        it.style.transform = `translate3d(${(dir * xx).toFixed(2)}px,0,0) scale(${s.toFixed(4)})`;
+        it.style.setProperty("--dim", (Math.min(a, 1) * .45).toFixed(3));
         it.style.opacity = (1 - Math.max(a - 1, 0) * .28).toFixed(3);
         it.style.zIndex = 50 - Math.round(a * 10);
         it.classList.toggle("on", a < .5);
@@ -436,9 +437,10 @@
     };
     layout(); draw();
     addEventListener("resize", () => { layout(); draw(); });
-    const tw = OK && G.to(S, { p: N - 1, ease: "none", onUpdate: draw, scrollTrigger: { trigger: sec, start: "top top", end: () => "+=" + (N - 1) * innerHeight * .42, pin: pin, scrub: .6, anticipatePin: 1, invalidateOnRefresh: true,
+    new IntersectionObserver((es, o) => es.forEach(en => { if (en.isIntersecting) { its.forEach(it => { const im = $("img", it); im.loading = "eager"; im.decode && im.decode().catch(() => {}); }); o.disconnect(); } }), { rootMargin: "150% 0px" }).observe(sec);
+    const tw = OK && G.to(S, { p: N - 1, ease: "none", onUpdate: draw, scrollTrigger: { trigger: sec, start: "top top", end: () => "+=" + (N - 1) * innerHeight * .42, pin: pin, scrub: .9, anticipatePin: 1, invalidateOnRefresh: true,
       onRefresh: () => { layout(); draw(); },
-      snap: { snapTo: 1 / (N - 1), duration: { min: .2, max: .45 }, delay: .04, ease: "power2.out" } } });
+      snap: { snapTo: 1 / (N - 1), duration: { min: .45, max: .9 }, delay: .08, ease: "sine.inOut" } } });
     /* hands-free: while the gallery holds the screen and the visitor is still, it glides to the next render on its own */
     if (tw) {
       const cst = tw.scrollTrigger; let idle = performance.now(), auto = false;
@@ -450,7 +452,7 @@
         const y = cst.start + (cst.end - cst.start) * (k + 1) / (N - 1);
         auto = true; idle = performance.now();
         const done = () => { auto = false; idle = performance.now(); };
-        if (lenis) lenis.scrollTo(y, { duration: 1.6, easing: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, onComplete: done });
+        if (lenis) lenis.scrollTo(y, { duration: 1.8, easing: t => -(Math.cos(Math.PI * t) - 1) / 2, onComplete: done });
         else { scrollTo({ top: y, behavior: "smooth" }); setTimeout(done, 1200); }
       }, 400);
     }

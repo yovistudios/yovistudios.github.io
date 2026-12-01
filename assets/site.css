@@ -1703,3 +1703,5 @@ html[lang=ar] .feats-l{font:500 14px var(--f);letter-spacing:0;text-transform:no
 /* phone mockup matches the 9:16 assistant film, so nothing is cut */
 .laptop .phone{aspect-ratio:9/16.2!important;padding:6px!important;border-radius:26px!important;height:80%!important;bottom:-4%!important}
 .laptop .phone video,.laptop .ph-cover,.laptop .ph-cover img{object-fit:contain!important;border-radius:20px!important;background:#0d0f14}
+.cf-it{backface-visibility:hidden;will-change:transform,opacity}
+.cf-it::after,.cf-it:not(.on)::after{content:"";position:absolute;inset:0;background:#0B1A3A;opacity:var(--dim,0);pointer-events:none}
