@@ -231,7 +231,7 @@
   /* logo wall: liquid stagger reveal */
   $$(".btn").forEach(b => b.addEventListener("pointerenter", ev => { const r = b.getBoundingClientRect(); b.style.setProperty("--bx", (ev.clientX - r.left) + "px"); b.style.setProperty("--by", (ev.clientY - r.top) + "px"); }));
   /* liquid section joins: the previous section's colour drips over the top edge and settles flat as you scroll in */
-  if (OK) $$(".story,.svc3,.xp,.clients,.contact,footer.ft").forEach(sec => {
+  if (OK) $$(".story,.svc3,.clients,.contact,footer.ft").forEach(sec => {
     sec.classList.add("lq");
     G.fromTo(sec, { "--lq": 1 }, { "--lq": 0, ease: "none", scrollTrigger: { trigger: sec, start: "top 100%", end: "top 30%", scrub: .6 } });
   });
@@ -390,6 +390,11 @@
       else if (dy > 90) lb.close(); }, { passive: true });
     addEventListener("keydown", e => { if (!lb.open) return; if (e.key === "ArrowRight") show(at + (RTL ? -1 : 1), 1); if (e.key === "ArrowLeft") show(at + (RTL ? 1 : -1), -1); });
     wire(lb, () => lb.open && lb.close()); }
+  /* interlude: a calm pause between services and the work */
+  if (OK) { const il = $(".interlude"); if (il) G.timeline({ scrollTrigger: { trigger: il, start: "top 75%", end: "center 45%", scrub: .6 } })
+    .fromTo(".il-mark i", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, stagger: .12, ease: "back.out(2)" }, 0)
+    .fromTo(".interlude .eyebrow, .il-t", { y: 30, opacity: 0, filter: "blur(8px)" }, { y: 0, opacity: 1, filter: "blur(0px)", stagger: .1 }, .15)
+    .fromTo(".il-line", { scaleY: 0 }, { scaleY: 1, ease: "none" }, .3); }
   /* platform: 3D laptop — the lid opens as it scrolls in, the screen plays the platform film */
   (() => {
     const lap = $(".laptop"); if (!lap) return;

@@ -1649,3 +1649,19 @@ html[dir=rtl] .laptop .phone{transform:none!important}
 .xp .device-wrap.laptop{margin-inline:auto;transform-style:flat}
 .xp-foot{margin-top:clamp(28px,3vw,44px)!important}
 }
+/* ===== interlude between services and work ===== */
+.svc3{padding-bottom:0!important}
+.interlude{position:relative;background:linear-gradient(180deg,#05070d 0%,#0a1f55 28%,#3a5bbf 58%,#c9d5ef 80%,var(--paper) 100%);padding:clamp(120px,16vw,220px) var(--pad) clamp(90px,10vw,140px);text-align:center;color:#fff}
+.il-in{display:flex;flex-direction:column;align-items:center;gap:14px}
+.il-mark{display:flex;gap:0;margin-bottom:6px}
+.il-mark i{width:22px;height:22px;border-radius:50%;display:block}
+.il-mark i:nth-child(1){background:var(--mint)}
+.il-mark i:nth-child(2){background:#fff;border-radius:0 22px 22px 0;width:11px;margin-left:4px}
+.il-mark i:nth-child(3){background:rgba(255,255,255,.55);border-radius:0 22px 22px 0;width:11px;margin-left:4px}
+html[dir=rtl] .il-mark{flex-direction:row-reverse}
+html[dir=rtl] .il-mark i:nth-child(n+2){border-radius:22px 0 0 22px;margin-left:0;margin-right:4px}
+.interlude .eyebrow{color:rgba(255,255,255,.85);margin:0}
+.il-t{margin:0;font-size:clamp(30px,4vw,68px);line-height:1.08;letter-spacing:-.02em;max-width:18ch;color:#fff;text-shadow:0 2px 30px rgba(5,10,40,.35)}
+html[lang=ar] .il-t{font-family:var(--far);line-height:1.3;letter-spacing:0}
+.il-line{display:block;width:1px;height:clamp(60px,8vw,110px);margin-top:18px;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(49,96,236,.6));transform-origin:top}
+.xp{padding-top:0}
