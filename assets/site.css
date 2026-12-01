@@ -1630,10 +1630,12 @@ html[dir=rtl] .sc-n{justify-self:auto}
 .sc-copy{gap:10px}
 .sc-copy h3{font-size:30px!important}
 }
-
+.film{height:220svh!important;background:var(--paper)}
+.film-intro{background:var(--paper)}
+.film-intro .film-head{margin-bottom:0!important;padding-bottom:0}
 /* renders service: the blueprint wipes into the render as the row opens */
 .sc-media .ur{position:absolute;inset:0}
 .sc-media .ur .sk,.sc-media .ur .rl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-/* film copy stays inside the framed screen */
+/* film copy stays inside the frame */
 .film-copy{padding-inline:clamp(24px,8vw,140px);box-sizing:border-box;max-width:100%}
-@media (max-width:760px){.film-copy{padding-inline:10vw;gap:10px}.film-copy h2{font-size:clamp(44px,14vw,72px)}.film-copy p{font-size:13px;max-width:72vw}.film-copy .eyebrow{font-size:10px}}
+@media (max-width:760px){.film-copy{padding-inline:10vw;gap:10px}.film-copy h2{font-size:clamp(44px,14vw,72px)}.film-copy p{font-size:13px;max-width:80vw}.film-copy .eyebrow{font-size:10px}}

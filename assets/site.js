@@ -196,13 +196,8 @@
 
        .fromTo(".feats li", { opacity: 0, y: 16, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: .3, stagger: .08 }, .6);
 
-    /* film: starts as a small window and grows into a large framed screen (never full-bleed) */
-    {
-      const mob = innerWidth <= 760, W_ = innerWidth, H_ = innerHeight;
-      const ex = mob ? 4 : 6, ey = mob ? Math.max(6, (H_ - W_ * (1 - 2 * ex / 100) * 9 / 16) / 2 / H_ * 100) : 7;
-      const sx = mob ? 16 : 28, sy = mob ? Math.min(46, ey + 10) : 27;
-      G.fromTo(".film-clip", { clipPath: `inset(${sy}% ${sx}% ${sy}% ${sx}% round 28px)` }, { clipPath: `inset(${ey}% ${ex}% ${ey}% ${ex}% round ${mob ? 20 : 26}px)`, ease: "none", scrollTrigger: { trigger: ".film", start: "top 60%", end: "55% top", scrub: true } });
-    }
+    /* film: inset frame grows to full screen */
+    G.fromTo(".film-clip", { clipPath: innerWidth < 761 ? "inset(14% 20% 14% 20% round 26px)" : "inset(18% 30% 18% 30% round 28px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none", scrollTrigger: { trigger: ".film", start: "top top", end: "60% top", scrub: true } });
 
     G.fromTo(".film-copy", { opacity: 0, y: 40 }, { opacity: 1, y: 0, ease: "none", scrollTrigger: { trigger: ".film", start: "30% top", end: "60% top", scrub: true } });
 
@@ -444,6 +439,8 @@
     if (OK) G.to(S, { p: N - 1, ease: "none", onUpdate: draw, scrollTrigger: { trigger: sec, start: "top top", end: () => "+=" + (N - 1) * innerHeight * .42, pin: pin, scrub: .6, anticipatePin: 1, invalidateOnRefresh: true,
       onRefresh: () => { layout(); draw(); },
       snap: { snapTo: 1 / (N - 1), duration: { min: .2, max: .45 }, delay: .04, ease: "power2.out" } } });
+    /* this pin was created after the triggers below it: re-order so their positions include its length */
+    ST.sort(); ST.refresh();
   })();
   if (rd && rd.showModal) { const v = $("video", rd); $$("[data-reel]").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); v.src = a.getAttribute("href"); rd.showModal(); lenis && lenis.stop(); v.play().catch(() => {}); })); wire(rd, () => { v.pause(); rd.open && rd.close(); }); }
 
