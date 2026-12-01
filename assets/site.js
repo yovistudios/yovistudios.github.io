@@ -207,6 +207,14 @@
   /* ---------- autoplay videos only when visible ---------- */
   const vo = new IntersectionObserver(es => es.forEach(en => { const v = en.target; if (v.closest(".ch")) return; if (en.isIntersecting) { v.preload = "auto"; v.play().catch(() => {}); } else v.pause(); }), { threshold: .15 });
   $$("video[data-auto]").forEach(v => { vo.observe(v); v.addEventListener("playing", () => v.parentElement.classList.add("playing")); });
+  /* some mobile browsers ignore "loop" on short clips: restart by hand so every film keeps going */
+  $$("video[loop]").forEach(v => {
+    const again = () => { v.currentTime = 0; const p = v.play(); p && p.catch(() => {}); };
+    v.addEventListener("ended", again);
+    let last = -1, still = 0;
+    v.addEventListener("timeupdate", () => { if (v.duration && v.currentTime > v.duration - .25) again(); });
+    setInterval(() => { if (v.paused || !v.duration) return; if (v.currentTime === last) { if (++still > 2) { still = 0; again(); } } else { still = 0; last = v.currentTime; } }, 700);
+  });
 
   /* ---------- client carousels: two rows drifting opposite ways, drag to scrub ---------- */
   $$(".car").forEach(car => {
