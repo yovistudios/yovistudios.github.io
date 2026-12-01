@@ -388,7 +388,6 @@
     wire(lb, () => lb.open && lb.close()); }
   /* interlude: a calm pause between services and the work */
   if (OK) { const il = $(".interlude"); if (il) G.timeline({ scrollTrigger: { trigger: il, start: "top 75%", end: "center 45%", scrub: .6 } })
-    .fromTo(".il-mark i", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, stagger: .12, ease: "back.out(2)" }, 0)
     .fromTo(".interlude .eyebrow, .il-t", { y: 30, opacity: 0, filter: "blur(8px)" }, { y: 0, opacity: 1, filter: "blur(0px)", stagger: .1 }, .15)
     .fromTo(".il-line", { scaleY: 0 }, { scaleY: 1, ease: "none" }, .3); }
   /* platform: 3D laptop — the lid opens as it scrolls in, the screen plays the platform film */
@@ -437,9 +436,24 @@
     };
     layout(); draw();
     addEventListener("resize", () => { layout(); draw(); });
-    if (OK) G.to(S, { p: N - 1, ease: "none", onUpdate: draw, scrollTrigger: { trigger: sec, start: "top top", end: () => "+=" + (N - 1) * innerHeight * .42, pin: pin, scrub: .6, anticipatePin: 1, invalidateOnRefresh: true,
+    const tw = OK && G.to(S, { p: N - 1, ease: "none", onUpdate: draw, scrollTrigger: { trigger: sec, start: "top top", end: () => "+=" + (N - 1) * innerHeight * .42, pin: pin, scrub: .6, anticipatePin: 1, invalidateOnRefresh: true,
       onRefresh: () => { layout(); draw(); },
       snap: { snapTo: 1 / (N - 1), duration: { min: .2, max: .45 }, delay: .04, ease: "power2.out" } } });
+    /* hands-free: while the gallery holds the screen and the visitor is still, it glides to the next render on its own */
+    if (tw) {
+      const cst = tw.scrollTrigger; let idle = performance.now(), auto = false;
+      const touch = () => { if (!auto) idle = performance.now(); };
+      ["wheel", "touchstart", "touchmove", "keydown", "pointerdown"].forEach(ev => addEventListener(ev, touch, { passive: true }));
+      setInterval(() => {
+        const sy = scrollY; if (sy < cst.start - 6 || sy > cst.end - 6 || document.hidden || performance.now() - idle < 3200) return;
+        const k = Math.round(S.p); if (k >= N - 1) return;
+        const y = cst.start + (cst.end - cst.start) * (k + 1) / (N - 1);
+        auto = true; idle = performance.now();
+        const done = () => { auto = false; idle = performance.now(); };
+        if (lenis) lenis.scrollTo(y, { duration: 1.6, easing: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, onComplete: done });
+        else { scrollTo({ top: y, behavior: "smooth" }); setTimeout(done, 1200); }
+      }, 400);
+    }
     /* this pin was created after the triggers below it: re-order so their positions include its length */
     ST.sort(); ST.refresh();
   })();

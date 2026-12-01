@@ -1683,3 +1683,8 @@ html[lang=ar] .feats-l{font:500 14px var(--f);letter-spacing:0;text-transform:no
 .feats li:nth-child(n+3){border-top:1px solid rgba(2,2,2,.08)!important}}
 .xp{height:auto!important}
 .xp-pin{position:relative!important;height:auto!important;min-height:0!important}
+/* renders: deep YOVI navy instead of black, soft brand glow behind the centre render */
+.cf2,.zoom-sec{background:radial-gradient(70% 55% at 50% 52%,rgba(49,96,236,.32),transparent 70%),linear-gradient(180deg,#0a1f55 0%,#0B1A3A 50%,#0a1f55 100%)!important}
+.cf-it{box-shadow:0 40px 70px -36px rgba(2,8,30,.9),0 0 0 1px rgba(255,255,255,.08)}
+.cf-it:not(.on)::after{background:rgba(11,26,58,.4)}
+.cf-bar{background:rgba(255,255,255,.18)}
