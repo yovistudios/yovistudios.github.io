@@ -1639,3 +1639,13 @@ html[dir=rtl] .sc-n{justify-self:auto}
 /* film copy stays inside the frame */
 .film-copy{padding-inline:clamp(24px,8vw,140px);box-sizing:border-box;max-width:100%}
 @media (max-width:760px){.film-copy{padding-inline:10vw;gap:10px}.film-copy h2{font-size:clamp(44px,14vw,72px)}.film-copy p{font-size:13px;max-width:80vw}.film-copy .eyebrow{font-size:10px}}
+/* platform: compact, laptop fits one screen, phone sits beside it (no 3D clash) */
+.xp-pin{padding:clamp(72px,7vw,110px) 0 clamp(48px,5vw,80px)!important;gap:0!important}
+.xp-head{margin-bottom:clamp(18px,2.4vw,34px)!important}
+@media (min-width:761px){
+.laptop{width:min(780px,48vw,calc((100svh - 320px) * 1.5))!important;--lw:min(780px,48vw,calc((100svh - 320px) * 1.5))!important;margin-top:0!important}
+.laptop .phone{transform:none!important;inset-inline-end:-24%!important;bottom:-2%!important;height:74%!important;z-index:6!important}
+html[dir=rtl] .laptop .phone{transform:none!important}
+.xp .device-wrap.laptop{margin-inline:auto;transform-style:flat}
+.xp-foot{margin-top:clamp(28px,3vw,44px)!important}
+}

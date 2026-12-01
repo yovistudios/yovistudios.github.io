@@ -396,8 +396,8 @@
     const lid = $(".lid", lap), cover = $(".live-cover"), v = $(".lc-vid");
     const playV = () => { if (!v) return; v.preload = "auto"; v.play().catch(() => {}); cover && cover.classList.add("open"); };
     if (OK) {
-      G.fromTo(lap, { rotationX: 24, y: 60, scale: .9 }, { rotationX: 6, y: 0, scale: 1, ease: "none", scrollTrigger: { trigger: lap, start: "top 98%", end: "top 30%", scrub: .6 } });
-      G.fromTo(lid, { rotationX: -100 }, { rotationX: 0, ease: "power1.out", scrollTrigger: { trigger: lap, start: "top 96%", end: "top 35%", scrub: .6, onLeave: playV, onEnterBack: playV } });
+      G.fromTo(lap, { rotationX: 18, y: 40, scale: .94 }, { rotationX: 0, y: 0, scale: 1, ease: "none", scrollTrigger: { trigger: lap, start: "top 98%", end: "top 45%", scrub: .6 } });
+      G.fromTo(lid, { rotationX: -100 }, { rotationX: 0, ease: "power1.out", scrollTrigger: { trigger: lap, start: "top 98%", end: "top 50%", scrub: .6, onLeave: playV, onEnterBack: playV } });
       ST.create({ trigger: lap, start: "top 60%", onEnter: playV });
     } else playV();
   })();
