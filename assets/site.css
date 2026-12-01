@@ -1688,3 +1688,15 @@ html[lang=ar] .feats-l{font:500 14px var(--f);letter-spacing:0;text-transform:no
 .cf-it{box-shadow:0 40px 70px -36px rgba(2,8,30,.9),0 0 0 1px rgba(255,255,255,.08)}
 .cf-it:not(.on)::after{background:rgba(11,26,58,.4)}
 .cf-bar{background:rgba(255,255,255,.18)}
+/* ===== assistant traits: four equal cards, same icon shape ===== */
+.xp-foot{width:100%;max-width:980px;margin-inline:auto!important;padding:0 var(--pad);box-sizing:border-box}
+.feats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px!important;width:100%;max-width:none!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+.feats li,.feats li:nth-child(n){display:flex!important;align-items:center;gap:12px;margin:0!important;padding:14px 16px!important;min-height:64px;box-sizing:border-box;
+  background:rgba(255,255,255,.88)!important;border:1px solid #fff!important;border-radius:18px!important;box-shadow:0 10px 26px -18px rgba(11,52,119,.35)!important;
+  text-align:start!important;font-size:14px!important;line-height:1.35;color:rgba(2,2,2,.82);opacity:1}
+.feats .fi{flex:0 0 36px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#EEF2FC;color:var(--blue)}
+.feats .fi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.feats .ft{flex:1}
+@media (max-width:760px){.xp-foot{padding:0 16px}.feats{grid-template-columns:1fr 1fr;gap:8px!important}
+.feats li,.feats li:nth-child(n){padding:12px!important;gap:10px;min-height:72px;font-size:13px!important}
+.feats .fi{flex-basis:32px;width:32px;height:32px}.feats .fi svg{width:16px;height:16px}}
