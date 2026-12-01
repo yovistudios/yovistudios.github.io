@@ -1700,3 +1700,6 @@ html[lang=ar] .feats-l{font:500 14px var(--f);letter-spacing:0;text-transform:no
 @media (max-width:760px){.xp-foot{padding:0 16px}.feats{grid-template-columns:1fr 1fr;gap:8px!important}
 .feats li,.feats li:nth-child(n){padding:12px!important;gap:10px;min-height:72px;font-size:13px!important}
 .feats .fi{flex-basis:32px;width:32px;height:32px}.feats .fi svg{width:16px;height:16px}}
+/* phone mockup matches the 9:16 assistant film, so nothing is cut */
+.laptop .phone{aspect-ratio:9/16.2!important;padding:6px!important;border-radius:26px!important;height:80%!important;bottom:-4%!important}
+.laptop .phone video,.laptop .ph-cover,.laptop .ph-cover img{object-fit:contain!important;border-radius:20px!important;background:#0d0f14}
