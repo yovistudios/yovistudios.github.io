@@ -186,15 +186,11 @@
       G.fromTo(copy.children, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: .9, ease: "expo.out", stagger: .07, scrollTrigger: { trigger: c, start: "top 60%", once: true } });
     });
     /* platform: device untilts, callouts float in */
-    const dtl = G.timeline({ scrollTrigger: { trigger: ".xp", start: "top top", end: "bottom bottom", scrub: 1 } });
     /* dwell points for every film moment */
     requestAnimationFrame(() => {
       dwellAt({ trigger: ".film", start: "60% top" });
     });
-    dtl
-       .fromTo(".xp-head", { y: 0 }, { y: -16, duration: .6 }, .5)
-
-       .fromTo(".feats li", { opacity: 0, y: 16, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: .3, stagger: .08 }, .6);
+    G.fromTo(".feats-l, .feats", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .9, ease: "expo.out", stagger: .1, scrollTrigger: { trigger: ".xp-foot", start: "top 92%", once: true } });
 
     /* film: inset frame grows to full screen */
     G.fromTo(".film-clip", { clipPath: innerWidth < 761 ? "inset(14% 20% 14% 20% round 26px)" : "inset(18% 30% 18% 30% round 28px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none", scrollTrigger: { trigger: ".film", start: "top top", end: "60% top", scrub: true } });
