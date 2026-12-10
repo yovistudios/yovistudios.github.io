@@ -174,7 +174,7 @@
       G.fromTo(".hx-stage", { scale: 1.06 }, { scale: 1, duration: 5, ease: "power2.out" });
       /* scrolling away: the picture drifts slower than the page, the words lift and fade */
       G.timeline({ scrollTrigger: { trigger: ".hx", start: "top top", end: "bottom top", scrub: true } })
-        .to(".hx-stage", { yPercent: 18, ease: "none" }, 0)
+        .to(".hx-stage", { scale: 1.08, ease: "none" }, 0)
         .to(".hero-copy", { yPercent: -18, opacity: 0, ease: "none" }, 0)
         .to(".hx-cue", { opacity: 0, ease: "none", duration: .3 }, 0);
     })();

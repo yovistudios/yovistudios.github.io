@@ -1720,3 +1720,8 @@ html[lang=ar] .feats-l{font:500 14px var(--f);letter-spacing:0;text-transform:no
 /* once the showreel plays, the hero words step aside so the film reads clean */
 .hero-copy>*,.hx-cue{transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1)}
 .hx.film-on .hero-copy>*,.hx.film-on .hx-cue{opacity:0!important;transform:translateY(-14px)!important;pointer-events:none}
+
+/* showreel full bleed: no shading bands once the film plays */
+.hx .hero-pin::before,.hx .hero-pin::after{transition:opacity .9s cubic-bezier(.22,1,.36,1)}
+.hx.film-on .hero-pin::before,.hx.film-on .hero-pin::after{opacity:0!important}
+.hx.film-on .hero-pin{background:#000}
