@@ -1718,3 +1718,5 @@ html .story{height:250svh!important}
 /* renders: let each render hold the screen while it grows (hidden overflow was breaking the hold) */
 .zoom-sec{overflow:clip!important}
 .zr-pin{flex-direction:column}
+/* phones: renders hold mid-screen with no long empty gap between them */
+@media (max-width:760px){.zr{height:80svh!important}.zr-pin{height:50svh!important;top:25svh!important}}
