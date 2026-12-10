@@ -1715,3 +1715,6 @@ html[lang=ar] .feats-l{font:500 14px var(--f);letter-spacing:0;text-transform:no
 /* about: the words hold on screen longer while each one lights up */
 html .story{height:250svh!important}
 @media (max-width:760px){html .story{height:230svh!important}}
+/* renders: let each render hold the screen while it grows (hidden overflow was breaking the hold) */
+.zoom-sec{overflow:clip!important}
+.zr-pin{flex-direction:column}
