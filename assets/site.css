@@ -1770,3 +1770,6 @@ html[dir=rtl] .svx-r b{transform-origin:right;background:linear-gradient(270deg,
 .svx-m[data-i="1"],.svx-m[data-i="2"]{clip-path:circle(0% at 50% 80%)}
 html[dir=rtl] .svx-m[data-i="1"],html[dir=rtl] .svx-m[data-i="2"]{clip-path:circle(0% at 50% 80%)}
 }
+/* renders caption: number stays on one line, long titles wrap neatly */
+.cf-n{white-space:nowrap}
+@media (max-width:760px){.cf-cap{flex-wrap:wrap;gap:4px 10px}.cf-m{flex-basis:100%}}
