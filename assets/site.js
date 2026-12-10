@@ -197,7 +197,7 @@
         onUpdate: s => ur.classList.toggle("done", s.progress > .995 || s.progress < .005) } });
       G.fromTo(copy.children, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .9, ease: "expo.out", stagger: .07, scrollTrigger: { trigger: c, start: "top 50%", once: true } });
       const nx = cards[i + 1];
-      if (nx) G.to(inn, { scale: .93, filter: "brightness(.62)", ease: "none", scrollTrigger: { trigger: nx, start: "top bottom", end: "top 25%", scrub: true } });
+      if (nx) G.to(inn, { scale: .96, ease: "none", scrollTrigger: { trigger: nx, start: "top bottom", end: "top 25%", scrub: true } });
     });
     /* platform: device untilts, callouts float in */
     /* dwell points for every film moment */

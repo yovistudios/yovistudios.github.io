@@ -1726,3 +1726,6 @@ html .story{height:250svh!important}
 .sc-in{height:100svh!important;border-radius:0!important;box-shadow:none!important}
 .sc-copy{padding:clamp(24px,4vw,64px) var(--pad) clamp(32px,5vw,72px)!important;max-width:1680px;margin-inline:auto}
 @media (max-width:760px){.sc-in{height:100svh!important}.sc-copy ul{display:flex}}
+/* services full bleed: no darkening, and each picture fills the whole phone screen (no band under it) */
+.sc-in{filter:none!important;height:100lvh!important}
+.sc-copy{padding-bottom:max(clamp(32px,5vw,72px),calc(100lvh - 100svh + 28px))!important}
