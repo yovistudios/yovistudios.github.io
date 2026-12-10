@@ -93,7 +93,7 @@
   /* ---------- video sources: light mp4 on phones, WebM on desktop ---------- */
   const PH = innerWidth < 761 || (navigator.connection && /2g|3g/.test(navigator.connection.effectiveType || ""));
   const WEBM = !PH && document.createElement("video").canPlayType('video/webm; codecs="vp9"') === "probably";
-  const pickV = u => { if (!u || !/media\/(film|anara)\/[^/]+\.mp4$/.test(u)) return u; return PH ? u.replace(/\.mp4$/, "-m.mp4") : (WEBM && !/al-murjan/.test(u) ? u.replace(/\.mp4$/, ".webm") : u); };
+  const pickV = u => { if (!u || !/media\/(film|anara)\/[^/]+\.mp4$/.test(u) || /hero-reel/.test(u)) return u; return PH ? u.replace(/\.mp4$/, "-m.mp4") : (WEBM && !/al-murjan/.test(u) ? u.replace(/\.mp4$/, ".webm") : u); };
   window.__pickV = pickV;
   $$("video").forEach(v => {
     const s = v.getAttribute("src"); if (s) { const n = pickV(s); if (n !== s) v.setAttribute("src", n); }
@@ -156,7 +156,17 @@
       const tick = () => { real.style.clipPath = wave(S.a, false, 4); film.style.clipPath = wave(S.f, true, 5); requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
       /* one idea, no scroll needed: sketch → render (liquid wipe) → the film rises in and plays */
-      const startFilm = () => { if (!vid) return; if (!vid.src) vid.src = vid.dataset.src;
+      const portrait = matchMedia("(max-aspect-ratio: 4/5)").matches;
+      if (vid && portrait && vid.dataset.posterV) vid.poster = vid.dataset.posterV;
+      const snd = $(".hx-sound");
+      if (snd && vid) snd.addEventListener("click", () => {
+        if (!vid.src) startFilm();
+        vid.muted = !vid.muted; if (!vid.muted) { vid.volume = 1; vid.play().catch(() => {}); }
+        snd.setAttribute("aria-pressed", String(!vid.muted)); snd.classList.toggle("is-on", !vid.muted);
+        const l = vid.muted ? snd.dataset.off : snd.dataset.on; snd.setAttribute("aria-label", l); snd.querySelector("span").textContent = l;
+      });
+      const startFilm = () => { if (!vid) return; if (!vid.src) vid.src = (portrait && vid.dataset.srcV) || vid.dataset.src;
+        vid.addEventListener("playing", () => snd && snd.classList.add("show"), { once: true });
         vid.addEventListener("playing", () => G.to(S, { f: 1, duration: 1.8, ease: "power2.inOut" }), { once: true });
         vid.play().catch(() => {}); };
       window.__hxGo = d => G.to(S, { a: 1, duration: 2.4, ease: "power2.inOut", delay: d + .5, onComplete: () => G.delayedCall(1.4, startFilm) });
