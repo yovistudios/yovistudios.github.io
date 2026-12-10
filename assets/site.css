@@ -1608,6 +1608,28 @@ html[dir=rtl] .cf-bar i{transform-origin:right}
 @media (max-width:760px){.cf-pin{justify-content:center}.cf-stage{flex:0 0 auto;height:54svh}}
 @media (min-width:761px){.cf-foot{max-width:1680px}}
 @media (max-width:760px){.cf-stage{height:42svh}.cf-pin .work-top{margin-bottom:28px!important}.cf-foot{padding-top:26px}}
+/* ===== services: open-in-place rows (replaces stacking) ===== */
+.sc{position:relative!important;top:auto!important;margin:0 0 clamp(56px,8vw,120px)!important}
+.sc:last-child{margin-bottom:0!important}
+.sc-in{height:auto!important;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;background:none!important;box-shadow:none!important;overflow:visible!important;border-radius:0!important;filter:none!important;transform:none!important}
+.sc-in::after{display:none!important}
+.sc:nth-child(even) .sc-media{order:2}
+.sc-media{position:relative!important;inset:auto!important;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#0B1A3A;box-shadow:0 40px 80px -40px rgba(0,0,0,.8)}
+.sc-media>*{position:absolute;inset:0}
+.sc-copy{position:static!important;padding:0!important;display:flex!important;flex-direction:column;gap:14px;align-items:flex-start}
+.sc-n{font:12px var(--mono);color:var(--mint)}
+.sc-copy h3{font-size:clamp(32px,3.6vw,64px)!important}
+.sc-copy p{max-width:44ch}
+.sc-copy ul{margin-top:4px}
+html[dir=rtl] .sc-n{justify-self:auto}
+@media (max-width:760px){
+.sc{margin-bottom:56px!important}
+.sc-in{grid-template-columns:1fr;gap:18px}
+.sc:nth-child(even) .sc-media{order:0}
+.sc-media{border-radius:16px}
+.sc-copy{gap:10px}
+.sc-copy h3{font-size:30px!important}
+}
 .film{height:220svh!important;background:var(--paper)}
 .film-intro{background:var(--paper)}
 .film-intro .film-head{margin-bottom:0!important;padding-bottom:0}
@@ -1683,75 +1705,3 @@ html[lang=ar] .feats-l{font:500 14px var(--f);letter-spacing:0;text-transform:no
 .laptop .phone video,.laptop .ph-cover,.laptop .ph-cover img{object-fit:contain!important;border-radius:20px!important;background:#0d0f14}
 .cf-it{backface-visibility:hidden;will-change:transform,opacity}
 .cf-it::after,.cf-it:not(.on)::after{content:"";position:absolute;inset:0;background:#0B1A3A;opacity:var(--dim,0);pointer-events:none}
-
-
-/* renders service: the render always fills its frame, no blueprint sliver beside it */
-.sc-media .ur .rl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-
-/* services: stacking cards are back — each card holds its place while the next one rises over it */
-.svc3{overflow:clip}
-.sc-in{isolation:isolate}
-.sc-copy{z-index:3}
-.sc-media .ur::before{z-index:2}
-@media (max-width:760px){.sc-copy ul{display:none}}
-/* about: the words hold on screen longer while each one lights up */
-html .story{height:250svh!important}
-@media (max-width:760px){html .story{height:230svh!important}}
-/* renders: let each render hold the screen while it grows (hidden overflow was breaking the hold) */
-.zoom-sec:not(.cf2){overflow:clip!important}
-.zr-pin{flex-direction:column}
-/* phones: renders hold mid-screen with no long empty gap between them */
-@media (max-width:760px){.zr{height:80svh!important}.zr-pin{height:50svh!important;top:25svh!important}}
-/* services: full-bleed visuals — each card spans the whole screen, edge to edge */
-.svc3-list{max-width:none!important;padding:0!important}
-.sc,.sc:nth-child(n){top:0!important;margin-bottom:0!important}
-.sc-in{height:100svh!important;border-radius:0!important;box-shadow:none!important}
-.sc-copy{padding:clamp(24px,4vw,64px) var(--pad) clamp(32px,5vw,72px)!important;max-width:1680px;margin-inline:auto}
-@media (max-width:760px){.sc-in{height:100svh!important}.sc-copy ul{display:flex}}
-/* services full bleed: no darkening, and each picture fills the whole phone screen (no band under it) */
-.sc-in{filter:none!important;height:100lvh!important}
-.sc-copy{padding-bottom:max(clamp(32px,5vw,72px),calc(100lvh - 100svh + 28px))!important}
-/* ===== services: one full-bleed stage — each service opens through the brand circle ===== */
-.svx{position:relative;height:380svh;background:#05070d;color:#fff}
-.svx-pin{position:sticky;top:0;height:100lvh;overflow:hidden}
-.svx-media{position:absolute;inset:0}
-.svx-m{position:absolute;inset:0;overflow:hidden;will-change:clip-path}
-.svx-m>video,.svx-m>.ur{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
-.svx-m .ur .sk,.svx-m .ur .rl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.svx-m[data-i="1"],.svx-m[data-i="2"]{clip-path:circle(0% at 82% 78%)}
-html[dir=rtl] .svx-m[data-i="1"],html[dir=rtl] .svx-m[data-i="2"]{clip-path:circle(0% at 18% 78%)}
-.svx-ring{position:absolute;left:0;top:0;width:0;height:0;border-radius:50%;border:2px solid var(--mint);box-shadow:0 0 30px 4px rgba(60,218,162,.45),inset 0 0 30px 2px rgba(60,218,162,.25);transform:translate(-50%,-50%);opacity:0;pointer-events:none;z-index:3}
-.svx-shade{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(180deg,rgba(5,10,30,.55) 0%,rgba(5,10,30,0) 26%,rgba(5,10,30,0) 44%,rgba(5,10,30,.88) 100%)}
-.svx-ui{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:space-between;padding-top:clamp(96px,13vh,140px);padding-bottom:max(clamp(32px,6vh,64px),calc(100lvh - 100svh + 24px));box-sizing:border-box;pointer-events:none}
-.svx-head .eyebrow{color:rgba(255,255,255,.8);margin:0 0 10px}
-.svx-head h2{margin:0;color:#fff;font-size:clamp(26px,2.6vw,44px);line-height:1.1;letter-spacing:-.02em;max-width:18ch;text-shadow:0 2px 24px rgba(5,10,30,.35)}
-.svx-copy{position:relative;display:grid;margin-top:auto}
-.svx-c{grid-area:1/1;align-self:end;display:flex;flex-direction:column;gap:16px;max-width:760px;opacity:0;visibility:hidden}
-.svx-c.on{opacity:1;visibility:visible}
-.svx-t{margin:0;font-size:clamp(46px,7.4vw,132px);line-height:.95;letter-spacing:-.035em;overflow:hidden;padding-bottom:.06em}
-.svx-t span{display:block}
-html[lang=ar] .svx-t{font-family:var(--far);letter-spacing:0;line-height:1.25}
-.svx-c p{margin:0;max-width:46ch;font-size:clamp(15px,1.25vw,19px);line-height:1.6;color:rgba(255,255,255,.86)}
-.svx-c ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.svx-c li{padding:7px 14px;border-radius:99px;font-size:13px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.svx-rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,28px);margin-top:clamp(26px,4vh,44px);pointer-events:auto}
-.svx-r{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:4px 12px;padding:0;border:0;background:none;color:rgba(255,255,255,.5);text-align:start;cursor:pointer;font:inherit;transition:color .4s}
-.svx-r.on{color:#fff}
-.svx-rn{font:12px var(--mono);color:var(--mint)}
-.svx-rt{font-size:clamp(13px,1vw,16px)}
-.svx-r i{grid-column:1/-1;display:block;height:2px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:8px}
-.svx-r b{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--mint));transform-origin:left;transform:scaleX(0)}
-html[dir=rtl] .svx-r b{transform-origin:right;background:linear-gradient(270deg,var(--blue),var(--mint))}
-@media (max-width:760px){
-.svx{height:340svh}
-.svx-ui{padding-top:92px}
-.svx-head h2{font-size:24px}
-.svx-t{font-size:clamp(40px,12vw,56px)}
-.svx-c{gap:12px}.svx-c p{font-size:14.5px}.svx-c li{font-size:12px;padding:6px 11px}
-.svx-rail{margin-top:22px;gap:10px}.svx-rt{display:none}
-.svx-m[data-i="1"],.svx-m[data-i="2"]{clip-path:circle(0% at 50% 80%)}
-html[dir=rtl] .svx-m[data-i="1"],html[dir=rtl] .svx-m[data-i="2"]{clip-path:circle(0% at 50% 80%)}
-}
-/* renders caption: number stays on one line, long titles wrap neatly */
-.cf-n{white-space:nowrap}
-@media (max-width:760px){.cf-cap{flex-wrap:wrap;gap:4px 10px}.cf-m{flex-basis:100%}}
