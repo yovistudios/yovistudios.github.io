@@ -1720,3 +1720,9 @@ html .story{height:250svh!important}
 .zr-pin{flex-direction:column}
 /* phones: renders hold mid-screen with no long empty gap between them */
 @media (max-width:760px){.zr{height:80svh!important}.zr-pin{height:50svh!important;top:25svh!important}}
+/* services: full-bleed visuals — each card spans the whole screen, edge to edge */
+.svc3-list{max-width:none!important;padding:0!important}
+.sc,.sc:nth-child(n){top:0!important;margin-bottom:0!important}
+.sc-in{height:100svh!important;border-radius:0!important;box-shadow:none!important}
+.sc-copy{padding:clamp(24px,4vw,64px) var(--pad) clamp(32px,5vw,72px)!important;max-width:1680px;margin-inline:auto}
+@media (max-width:760px){.sc-in{height:100svh!important}.sc-copy ul{display:flex}}

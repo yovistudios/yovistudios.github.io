@@ -190,7 +190,7 @@
     cards.forEach((c, i) => {
       const inn = $(".sc-in", c), med = $(".sc-media > *", c), copy = $(".sc-copy", c);
       const st = { trigger: c, start: "top bottom", end: "top 25%", scrub: .6 };
-      G.fromTo(inn, { clipPath: "inset(9% 12% 9% 12% round 34px)" }, { clipPath: "inset(0% 0% 0% 0% round 28px)", ease: "none", scrollTrigger: st });
+      G.fromTo(inn, { clipPath: "inset(9% 12% 9% 12% round 34px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none", scrollTrigger: st });
       G.fromTo(med, { scale: 1.18 }, { scale: 1, ease: "none", scrollTrigger: st });
       const ur = $(".ur", c);
       if (ur) G.fromTo(ur, { "--p": "0%" }, { "--p": "100%", ease: "none", scrollTrigger: { trigger: c, start: "top 70%", end: "top 20%", scrub: .6,
