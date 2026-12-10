@@ -4,6 +4,7 @@
   const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const RTL = document.documentElement.dir === "rtl", AR = document.documentElement.lang === "ar";
   const G = window.gsap, ST = window.ScrollTrigger, OK = G && ST && !RM;
+  if (G && G.config) G.config({ nullTargetWarn: false });
   const EASE = "expo.out";
 
   /* ---------- word split for paragraphs ---------- */
