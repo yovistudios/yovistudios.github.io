@@ -1716,3 +1716,7 @@ html[lang=ar] .feats-l{font:500 14px var(--f);letter-spacing:0;text-transform:no
 .hx-sound:focus-visible{outline:2px solid #3CDAA2;outline-offset:3px}
 .hx-sound svg{width:19px;height:19px}.hx-sound .ic-on{display:none}
 .hx-sound.is-on .ic-on{display:block}.hx-sound.is-on .ic-off{display:none}
+
+/* once the showreel plays, the hero words step aside so the film reads clean */
+.hero-copy>*,.hx-cue{transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1)}
+.hx.film-on .hero-copy>*,.hx.film-on .hx-cue{opacity:0!important;transform:translateY(-14px)!important;pointer-events:none}

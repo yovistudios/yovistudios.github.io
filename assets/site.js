@@ -166,7 +166,7 @@
         const l = vid.muted ? snd.dataset.off : snd.dataset.on; snd.setAttribute("aria-label", l); snd.querySelector("span").textContent = l;
       });
       const startFilm = () => { if (!vid) return; if (!vid.src) vid.src = (portrait && vid.dataset.srcV) || vid.dataset.src;
-        vid.addEventListener("playing", () => snd && snd.classList.add("show"), { once: true });
+        vid.addEventListener("playing", () => { snd && snd.classList.add("show"); setTimeout(() => $(".hx").classList.add("film-on"), 700); }, { once: true });
         vid.addEventListener("playing", () => G.to(S, { f: 1, duration: 1.8, ease: "power2.inOut" }), { once: true });
         vid.play().catch(() => {}); };
       window.__hxGo = d => G.to(S, { a: 1, duration: 2.4, ease: "power2.inOut", delay: d + .5, onComplete: () => G.delayedCall(1.4, startFilm) });
