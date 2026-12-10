@@ -185,16 +185,19 @@
     if (sw.length) ST.create({ trigger: ".story", start: "top top", end: "bottom bottom", scrub: true, onUpdate: s => { const n = Math.round(s.progress * 1.15 * sw.length); sw.forEach((w, i) => w.classList.toggle("on", i < n)); } });
     G.fromTo(".story-bg img", { scale: 1.3 }, { scale: 1.05, ease: "none", scrollTrigger: { trigger: ".story", start: "top bottom", end: "bottom top", scrub: true } });
 
-    /* services: each one opens in place — the frame widens from a soft window as it scrolls in, the words rise after it */
-    $$(".sc").forEach(c => {
-      const fr = $(".sc-media", c), med = $(".sc-media > *", c), copy = $(".sc-copy", c);
-      const st = { trigger: c, start: "top 92%", end: "top 35%", scrub: .6 };
-      G.fromTo(fr, { clipPath: "inset(10% 14% 10% 14% round 28px)" }, { clipPath: "inset(0% 0% 0% 0% round 22px)", ease: "none", scrollTrigger: st });
+    /* services: cards stack — each one opens from a soft window as it rises, glides over the last, which settles back and dims */
+    const cards = $$(".sc");
+    cards.forEach((c, i) => {
+      const inn = $(".sc-in", c), med = $(".sc-media > *", c), copy = $(".sc-copy", c);
+      const st = { trigger: c, start: "top bottom", end: "top 25%", scrub: .6 };
+      G.fromTo(inn, { clipPath: "inset(9% 12% 9% 12% round 34px)" }, { clipPath: "inset(0% 0% 0% 0% round 28px)", ease: "none", scrollTrigger: st });
       G.fromTo(med, { scale: 1.18 }, { scale: 1, ease: "none", scrollTrigger: st });
       const ur = $(".ur", c);
-      if (ur) G.fromTo(ur, { "--p": "0%" }, { "--p": "100%", ease: "none", scrollTrigger: { trigger: c, start: "top 88%", end: "top 45%", scrub: .6,
+      if (ur) G.fromTo(ur, { "--p": "0%" }, { "--p": "100%", ease: "none", scrollTrigger: { trigger: c, start: "top 70%", end: "top 20%", scrub: .6,
         onUpdate: s => ur.classList.toggle("done", s.progress > .995 || s.progress < .005) } });
-      G.fromTo(copy.children, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: .9, ease: "expo.out", stagger: .07, scrollTrigger: { trigger: c, start: "top 60%", once: true } });
+      G.fromTo(copy.children, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .9, ease: "expo.out", stagger: .07, scrollTrigger: { trigger: c, start: "top 50%", once: true } });
+      const nx = cards[i + 1];
+      if (nx) G.to(inn, { scale: .93, filter: "brightness(.62)", ease: "none", scrollTrigger: { trigger: nx, start: "top bottom", end: "top 25%", scrub: true } });
     });
     /* platform: device untilts, callouts float in */
     /* dwell points for every film moment */
@@ -423,60 +426,38 @@
   /* WhatsApp button steps aside while the form is on screen */
   (() => { const w = $(".wa"), f = $(".contact form") || $(".contact"); if (!w || !f) return;
     new IntersectionObserver(es => es.forEach(en => w.classList.toggle("tuck", en.isIntersecting)), { threshold: .05 }).observe(f); })();
-  /* renders: scroll drives a carousel — neighbours wait small at the sides, the one in the middle grows to its full shape */
+  /* renders: each one rises small and grows to full width through a liquid ripple that settles as it lands */
   (() => {
-    const sec = $(".cf2"), pin = $(".cf-pin"), its = $$(".cf-it"), N = its.length; if (!sec || !N) return;
-    const nb = $(".cf-n b"), ct = $(".cf-t"), cm = $(".cf-m"), bar = $(".cf-bar i"), stage = $(".cf-stage"), dir = RTL ? -1 : 1;
-    let geo = [], W = 0, H = 0, SH = 0, last = -1;
-    const layout = () => {
-      const mob = innerWidth < 761, r = stage.getBoundingClientRect();
-      W = innerWidth * (mob ? .9 : .66); H = r.height * .92; SH = r.height * (mob ? .26 : .3);
-      geo = its.map(it => { const q = +it.dataset.r || 1.6; let fw = W, fh = W / q; if (fh > H) { fh = H; fw = H * q; }
-        it.style.width = fw + "px"; it.style.height = fh + "px"; it.style.marginLeft = -fw / 2 + "px"; it.style.marginTop = -fh / 2 + "px";
-        return { fw, fh, s: SH / fh }; });
-    };
-    const S = { p: 0 };
-    const draw = () => {
-      const p = S.p;
-      its.forEach((it, i) => {
-        const d = i - p, a = Math.abs(d), g = geo[i], c = Math.min(a, 1);
-        if (a > 4) { it.style.visibility = "hidden"; return; } it.style.visibility = "";
-        const s = 1 + (g.s - 1) * (c * c * (3 - 2 * c));
-        const step = SH * 1.55 + 14, xx = Math.sign(d) * (c * (W / 2 + 18 + step / 2) + Math.max(a - 1, 0) * step);
-        it.style.transform = `translate3d(${(dir * xx).toFixed(2)}px,0,0) scale(${s.toFixed(4)})`;
-        it.style.setProperty("--dim", (Math.min(a, 1) * .45).toFixed(3));
-        it.style.opacity = (1 - Math.max(a - 1, 0) * .28).toFixed(3);
-        it.style.zIndex = 50 - Math.round(a * 10);
-        it.classList.toggle("on", a < .5);
-      });
-      const k = Math.round(p);
-      if (k !== last) { last = k; const it = its[k]; nb.textContent = String(k + 1).padStart(2, "0"); ct.textContent = it.dataset.t; cm.textContent = it.dataset.m;
-        OK && G.fromTo([ct, cm], { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: "power2.out", stagger: .05, overwrite: true }); }
-      bar.style.transform = `scaleX(${(p + 1) / N})`;
-    };
-    layout(); draw();
-    addEventListener("resize", () => { layout(); draw(); });
-    new IntersectionObserver((es, o) => es.forEach(en => { if (en.isIntersecting) { its.forEach(it => { const im = $("img", it); im.loading = "eager"; im.decode && im.decode().catch(() => {}); }); o.disconnect(); } }), { rootMargin: "150% 0px" }).observe(sec);
-    const tw = OK && G.to(S, { p: N - 1, ease: "none", onUpdate: draw, scrollTrigger: { trigger: sec, start: "top top", end: () => "+=" + (N - 1) * innerHeight * .42, pin: pin, scrub: .9, anticipatePin: 1, invalidateOnRefresh: true,
-      onRefresh: () => { layout(); draw(); },
-      snap: { snapTo: 1 / (N - 1), duration: { min: .45, max: .9 }, delay: .08, ease: "sine.inOut" } } });
-    /* hands-free: while the gallery holds the screen and the visitor is still, it glides to the next render on its own */
-    if (tw) {
-      const cst = tw.scrollTrigger; let idle = performance.now(), auto = false;
-      const touch = () => { if (!auto) idle = performance.now(); };
-      ["wheel", "touchstart", "touchmove", "keydown", "pointerdown"].forEach(ev => addEventListener(ev, touch, { passive: true }));
-      setInterval(() => {
-        const sy = scrollY; if (sy < cst.start - 6 || sy > cst.end - 6 || document.hidden || performance.now() - idle < 3200) return;
-        const k = Math.round(S.p); if (k >= N - 1) return;
-        const y = cst.start + (cst.end - cst.start) * (k + 1) / (N - 1);
-        auto = true; idle = performance.now();
-        const done = () => { auto = false; idle = performance.now(); };
-        if (lenis) lenis.scrollTo(y, { duration: 1.8, easing: t => -(Math.cos(Math.PI * t) - 1) / 2, onComplete: done });
-        else { scrollTo({ top: y, behavior: "smooth" }); setTimeout(done, 1200); }
-      }, 400);
-    }
-    /* this pin was created after the triggers below it: re-order so their positions include its length */
-    ST.sort(); ST.refresh();
+    const items = $$(".zr"); if (!items.length) return;
+    const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("width", 0); svg.setAttribute("height", 0); svg.style.position = "absolute";
+    document.body.appendChild(svg);
+    const mob = innerWidth < 761, from = mob ? 62 : 38;
+    items.forEach((it, n) => {
+      const fr = $(".zr-frame", it), cap = $(".zr-cap", it);
+      let disp = null, turb = null;
+      if (OK && !mob) {
+        const f = document.createElementNS(NS, "filter"); f.id = "zliq" + n; f.setAttribute("x", "-10%"); f.setAttribute("y", "-10%"); f.setAttribute("width", "120%"); f.setAttribute("height", "120%");
+        turb = document.createElementNS(NS, "feTurbulence"); turb.setAttribute("type", "fractalNoise"); turb.setAttribute("baseFrequency", "0.012 0.02"); turb.setAttribute("numOctaves", "2"); turb.setAttribute("seed", n + 3); turb.setAttribute("result", "n");
+        disp = document.createElementNS(NS, "feDisplacementMap"); disp.setAttribute("in", "SourceGraphic"); disp.setAttribute("in2", "n"); disp.setAttribute("scale", "0"); disp.setAttribute("xChannelSelector", "R"); disp.setAttribute("yChannelSelector", "G");
+        f.append(turb, disp); svg.appendChild(f);
+      }
+      const S = { p: 0 }; let on = false; const t0 = performance.now();
+      const draw = () => {
+        const p = S.p, e = 1 - Math.pow(1 - p, 3), k = Math.min(1, Math.max(0, (p - .65) / .3));
+        fr.style.width = (from + (100 - from) * e) + "vw";
+        fr.style.borderRadius = (28 * (1 - e)) + "px";
+        if (disp) { const d = (1 - p) * 46; disp.setAttribute("scale", d.toFixed(1)); fr.style.filter = d > .5 ? `url(#zliq${n})` : "none"; }
+        cap.style.opacity = k; cap.style.transform = `translateY(${(1 - k) * 24}px)`;
+      };
+      const wave = () => { if (!on || !turb) return; const t = (performance.now() - t0) / 1000; turb.setAttribute("baseFrequency", `${(0.012 + Math.sin(t * .9) * .004).toFixed(4)} ${(0.02 + Math.cos(t * .7) * .006).toFixed(4)}`); requestAnimationFrame(wave); };
+      draw();
+      if (OK) G.to(S, { p: 1, ease: "none", onUpdate: draw, scrollTrigger: { trigger: it, start: "top 75%", end: "top -22%", scrub: .5,
+        onToggle: s => { on = s.isActive; if (on) requestAnimationFrame(wave); } } });
+      else { S.p = 1; draw(); }
+      fr.addEventListener("click", () => { const key = $("img", fr).getAttribute("src").split("/").pop().replace("-s.jpg", ""); const a = $$(".z-lb a").find(x => x.getAttribute("href").includes(key)); a && a.click(); });
+    });
+    const zo = $(".z-open"); if (zo) zo.addEventListener("click", () => { const a = $(".z-lb a"); a && a.click(); });
   })();
   if (rd && rd.showModal) { const v = $("video", rd); $$("[data-reel]").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); v.src = a.getAttribute("href"); rd.showModal(); lenis && lenis.stop(); v.play().catch(() => {}); })); wire(rd, () => { v.pause(); rd.open && rd.close(); }); }
 
