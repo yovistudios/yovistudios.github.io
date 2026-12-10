@@ -185,20 +185,42 @@
     if (sw.length) ST.create({ trigger: ".story", start: "top top", end: "bottom bottom", scrub: true, onUpdate: s => { const n = Math.round(s.progress * 1.15 * sw.length); sw.forEach((w, i) => w.classList.toggle("on", i < n)); } });
     G.fromTo(".story-bg img", { scale: 1.3 }, { scale: 1.05, ease: "none", scrollTrigger: { trigger: ".story", start: "top bottom", end: "bottom top", scrub: true } });
 
-    /* services: cards stack — each one opens from a soft window as it rises, glides over the last, which settles back and dims */
-    const cards = $$(".sc");
-    cards.forEach((c, i) => {
-      const inn = $(".sc-in", c), med = $(".sc-media > *", c), copy = $(".sc-copy", c);
-      const st = { trigger: c, start: "top bottom", end: "top 25%", scrub: .6 };
-      G.fromTo(inn, { clipPath: "inset(9% 12% 9% 12% round 34px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none", scrollTrigger: st });
-      G.fromTo(med, { scale: 1.18 }, { scale: 1, ease: "none", scrollTrigger: st });
-      const ur = $(".ur", c);
-      if (ur) G.fromTo(ur, { "--p": "0%" }, { "--p": "100%", ease: "none", scrollTrigger: { trigger: c, start: "top 70%", end: "top 20%", scrub: .6,
-        onUpdate: s => ur.classList.toggle("done", s.progress > .995 || s.progress < .005) } });
-      G.fromTo(copy.children, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .9, ease: "expo.out", stagger: .07, scrollTrigger: { trigger: c, start: "top 50%", once: true } });
-      const nx = cards[i + 1];
-      if (nx) G.to(inn, { scale: .96, ease: "none", scrollTrigger: { trigger: nx, start: "top bottom", end: "top 25%", scrub: true } });
-    });
+    /* services: one full-bleed stage — each service opens through the brand circle, the words rise in, the rail keeps time */
+    (() => {
+      const sec = $(".svx"); if (!sec) return;
+      const ms = $$(".svx-m", sec), cs = $$(".svx-c", sec), rs = $$(".svx-r", sec), bars = rs.map(r => $("b", r)), ring = $(".svx-ring", sec), N = ms.length;
+      const vids = ms.map(m => $("video", m)), ur = $(".ur", sec), urI = ur ? ms.indexOf(ur.closest(".svx-m")) : -1;
+      const mob = () => innerWidth < 761, ox = () => mob() ? 50 : (RTL ? 18 : 82), oy = 78;
+      const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+      let cur = -1;
+      const show = k => {
+        if (k === cur) return; const prev = cur; cur = k;
+        cs.forEach((c, i) => c.classList.toggle("on", i === k)); rs.forEach((r, i) => r.classList.toggle("on", i === k));
+        vids.forEach((v, i) => { if (!v) return; if (Math.abs(i - k) <= 1) { if (!v.src && v.dataset.src) v.src = v.dataset.src; v.preload = "auto"; } i === k ? v.play().catch(() => {}) : v.pause(); });
+        const c = cs[k]; G.fromTo($(".svx-t span", c), { yPercent: 110 }, { yPercent: 0, duration: 1, ease: "expo.out", overwrite: true });
+        G.fromTo([$("p", c), ...$$("li", c)], { y: 22, opacity: 0, filter: "blur(6px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: .8, ease: "expo.out", stagger: .05, delay: .12, overwrite: true });
+      };
+      const draw = p => {
+        const W = innerWidth, H = innerHeight, x = ox(), R = Math.hypot(Math.max(x, 100 - x) / 100 * W, oy / 100 * H) * 1.05;
+        let ringOn = 0, ringR = 0;
+        for (let i = 1; i < N; i++) {
+          const b = i / N, t = sm(b - .09, b + .06, p);
+          ms[i].style.clipPath = t >= 1 ? "none" : `circle(${(t * R).toFixed(1)}px at ${x}% ${oy}%)`;
+          const inner = ms[i].firstElementChild; if (inner) inner.style.transform = `scale(${(1.16 - .16 * t).toFixed(4)})`;
+          if (t > 0 && t < 1) { ringOn = Math.sin(t * Math.PI); ringR = t * R; }
+          if (i < N) { const pm = ms[i - 1].firstElementChild; if (pm) pm.style.transform = `scale(${(1 + .08 * t).toFixed(4)})`; }
+        }
+        ring.style.opacity = ringOn.toFixed(3); ring.style.width = ring.style.height = (ringR * 2).toFixed(1) + "px";
+        ring.style.left = x + "%"; ring.style.top = oy + "%";
+        if (ur) { const b = urI / N, q = sm(b + .02, b + 1 / N - .06, p); ur.style.setProperty("--p", (q * 100).toFixed(2) + "%"); ur.classList.toggle("done", q > .995 || q < .005); }
+        bars.forEach((bb, i) => bb.style.transform = `scaleX(${Math.min(1, Math.max(0, p * N - i)).toFixed(3)})`);
+        show(Math.min(N - 1, Math.floor(p * N + .03)));
+      };
+      draw(0);
+      ST.create({ trigger: sec, start: "top top", end: "bottom bottom", onUpdate: s => draw(s.progress), onRefresh: s => draw(s.progress) });
+      rs.forEach((r, i) => r.addEventListener("click", () => { const st = sec.offsetTop + (sec.offsetHeight - innerHeight) * ((i + .35) / N);
+        lenis ? lenis.scrollTo(st, { duration: 1.4 }) : scrollTo({ top: st, behavior: "smooth" }); }));
+    })();
     /* platform: device untilts, callouts float in */
     /* dwell points for every film moment */
     requestAnimationFrame(() => {
@@ -249,7 +271,7 @@
   /* logo wall: liquid stagger reveal */
   $$(".btn").forEach(b => b.addEventListener("pointerenter", ev => { const r = b.getBoundingClientRect(); b.style.setProperty("--bx", (ev.clientX - r.left) + "px"); b.style.setProperty("--by", (ev.clientY - r.top) + "px"); }));
   /* liquid section joins: the previous section's colour drips over the top edge and settles flat as you scroll in */
-  if (OK) $$(".story,.svc3,.clients,.contact,footer.ft").forEach(sec => {
+  if (OK) $$(".story,.clients,.contact,footer.ft").forEach(sec => {
     sec.classList.add("lq");
     G.fromTo(sec, { "--lq": 1 }, { "--lq": 0, ease: "none", scrollTrigger: { trigger: sec, start: "top 100%", end: "top 30%", scrub: .6 } });
   });
